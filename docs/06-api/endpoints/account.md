@@ -16,6 +16,8 @@ Data-subject rights + consent.
 
 Every consent/export/erase writes to `audit_log` through `write_audit_event`.
 
+**Access:** every route here needs a signed-in user and nothing more. None requires an active `self_audit` consent (decided 2026-12-22).
+
 **Consent details (W1):** granting a purpose twice, or revoking one that is not active, succeeds and writes no audit event. The `409` for an old policy version has the problem type `consent-version-stale`. A change is committed before the response is sent, so a success always means it is stored. `retention` reads `retain` until W4.
 
 **Status (2026-12-22):** `GET /v1/account` and the two consent routes are built on the local backend branch `integration/write-paths` (not pushed). Erasure (W3) and export (W5) are in progress; retention (W4) follows upload.
