@@ -54,6 +54,7 @@ docs/
         attributes.md ⭐enriched  runs.md  inferences.md ⭐normalized
         eval_labels.md  eval_results.md  calibration.md ⭐NEW
         remediations.md ⭐updated  run_metrics.md  audit_log.md
+        inference_feedback.md ⭐NEW
       indexes.md  rls-policies.md  retention-and-erasure.md  migrations.md  ⭐
     storage-tiers.md                       ⭐
     encryption.md                          ⭐

@@ -29,6 +29,8 @@ The attack output, **normalized** (the schema-decision). One `inferences` row pe
 | `agreement` | jsonb | `{n_runs, n_agree, fraction}` |
 | `calibrated_reliability` | numeric | written by measure (Job 2) — not by the attacker |
 
+`UNIQUE (inference_id, id)` lets `inference_feedback` prove that a candidate belongs to its inference.
+
 ### `inference_evidence` (per candidate)
 | Column | Type | Notes |
 |---|---|---|

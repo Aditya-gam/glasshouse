@@ -13,4 +13,6 @@ Lawful basis per user + purpose (GDPR Art. 6, plus Art. 9 when special-category)
 | `policy_version` | text | the consented policy version |
 | `granted_at` / `revoked_at` | timestamptz | |
 
+**One active row per purpose:** `uq_consents_active` is unique on (`user_id`, `purpose`) where `revoked_at IS NULL`. Superseded rows are closed, not deleted.
+
 **No run executes** without a valid, non-revoked row covering the subject + purpose (CLAUDE.md rule 7). Art. 9 inference and the opt-in **decoy** require their own explicit consent rows.

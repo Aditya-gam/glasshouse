@@ -34,10 +34,11 @@ CLERK_SECRET_KEY=
 CLERK_WEBHOOK_SECRET=
 CLERK_JWKS_URL=
 # object storage (R2, S3-compatible)
-R2_ENDPOINT=
-R2_ACCESS_KEY_ID=
-R2_SECRET_ACCESS_KEY=
-R2_BUCKET=
+STORAGE_ENDPOINT_URL=         # https://<account_id>.r2.cloudflarestorage.com
+STORAGE_ACCESS_KEY_ID=
+STORAGE_SECRET_ACCESS_KEY=
+STORAGE_BUCKET=
+STORAGE_REGION=auto
 # llm gateway (app holds ONLY the proxy virtual key; provider keys live in the proxy)
 LITELLM_BASE_URL=
 LITELLM_VIRTUAL_KEY=

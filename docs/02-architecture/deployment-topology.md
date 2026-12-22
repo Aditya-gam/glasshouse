@@ -17,7 +17,7 @@ Weekend-friendly target; shaped to scale later. **Two repos** (ADR 0013): the `f
 | **DB** | **Neon** Postgres (encryption-at-rest, `pgvector`, `pgcrypto`; **branching** for per-PR preview DBs) |
 | **Redis** | managed instance (queue + dev cache) |
 | **KMS** | cloud KMS (MVP: a single env-provided master key, with an explicit upgrade-to-KMS note) |
-| **Object storage** | **Cloudflare R2** (zero-egress; app-side-encrypted) *(or process-then-discard media)* |
+| **Object storage** | **Cloudflare R2** at deploy, **SeaweedFS** in dev and CI (zero-egress; app-side-encrypted) *(or process-then-discard media)* |
 | **Ollama** | **local dev only** — not deployed; cited runs route to cloud LLM/VLM via the proxy |
 
 **Scaling (post-MVP):** workers scale horizontally per stage; the queue decouples API latency from model latency; gateway routing (cheap/local for bulk, frontier for the capable slots) is the main cost lever, driven by `run_metrics`. Infra detail + secrets in `09-infra-devops/*`.

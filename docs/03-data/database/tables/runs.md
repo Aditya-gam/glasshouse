@@ -8,7 +8,7 @@ The async unit of work.
 |---|---|---|
 | `id` | uuid PK | |
 | `profile_id` | uuid FK → `profiles` | |
-| `type` | text | `attack \| eval \| remediation` |
+| `type` | text | `attack \| eval \| remediation \| ingestion \| export` (the last two are created only by their own endpoints) |
 | `status` | run_status_t | `queued \| running \| succeeded \| failed \| canceled` |
 | `idempotency_key` | text UK | idempotent enqueue |
 | `attempts` | int | retry count |

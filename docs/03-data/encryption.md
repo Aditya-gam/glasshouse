@@ -9,7 +9,7 @@ Each user has a **DEK** stored only as `data_keys.wrapped_dek` (KMS-wrapped). Th
 `pgp_sym_encrypt/decrypt`; the **DEK is always a bound parameter** (never string-interpolated — prevents key leakage into query logs); decryption **only** via the `SECURITY DEFINER` function; the app role **cannot read `data_keys`**.
 
 ## Object encryption (media)
-Media bytes in S3 use **SSE**, ideally with a per-user key derived from / wrapped by the DEK, so **crypto-shred covers objects too** (deleting the DEK + the objects renders them unrecoverable).
+Objects (uploads, exports, media) never rely on server-side encryption: each object is encrypted **app-side** with AES-256-GCM under its own random key, and that key is wrapped **inside Postgres** by `encrypt_field` under the user's DEK. The store only ever holds ciphertext, the DEK never leaves Postgres, and **crypto-shred covers objects too**: once the DEK is deleted no object key can be unwrapped, so even an object that erasure failed to delete stays unreadable.
 
 ## Token encryption (connectors)
 `connected_accounts` access/refresh tokens are T2 ciphertext under the same DEK.

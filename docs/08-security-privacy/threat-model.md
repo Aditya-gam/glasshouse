@@ -7,7 +7,7 @@ Threats → mitigations (the product's whole point is privacy, so this is load-b
 | Threat | Mitigation |
 |---|---|
 | **Tenant isolation breach** (see another user's data) | RLS (fails closed) **+** app-layer scope checks; RLS isolation tests (A01) |
-| **Data breach at rest** | per-user DEK (KMS-wrapped) + pgcrypto/SSE; **crypto-shred** on erasure |
+| **Data breach at rest** | per-user DEK (KMS-wrapped) + pgcrypto, with app-side AES-256-GCM for stored objects; **crypto-shred** on erasure |
 | **Key compromise** | app role can't read `data_keys`; decrypt only via `SECURITY DEFINER`; keys as bound params |
 | **Prompt injection** (untrusted user content) | datamark/spotlight + instruction-data separation + schema validation + red-team set (LLM01) |
 | **Sub-processor leak** (LLM/VLM) | content crosses **decrypted-in-memory only**, never logged/persisted by the gateway |

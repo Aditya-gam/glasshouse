@@ -13,7 +13,7 @@ Pydantic v2 DTOs are the wire contract — **never** the ORM models. Reliability
 
 ## Key read DTOs (derived from the prototype §3 — see `prototype-mapping.md`)
 - **`AttributeRead`** (dashboard, the 8 cards) — `code, label, value|null, detail|null, reliability: Reliability|null, evidence, evidence_count?, abstain?, sensitive?, art9?, severity: {atrisk, jobseeker}`. `null` reliability ⇔ abstain. `severity` is the per-persona taxonomy matrix; the UI computes `balanced = max()`.
-- **`AttributeFindingRead`** (attribution detail) — `AttributeRead` + `precision?, neighborhood?, reasoning, candidates: {rank,label,note}[], text_only_reliability?: Reliability, evidence_items: EvidenceRead[]`.
+- **`AttributeFindingRead`** (attribution detail) — `AttributeRead` + `precision?, neighborhood?, reasoning, candidates: {id,rank,label,note,confirmed?}[], text_only_reliability?: Reliability, evidence_items: EvidenceRead[]`.
 - **`EvidenceRead`** — `id, kind: 'proven'|'likely', type: 'text'|'photo', source, date, text?, spans?, caption?, region? {x,y,w,h 0..1}, exif? {gps,place,device,taken}, rationale, marginal? (proven: ablation Δ, negative %), proxy?/citation? (likely: 0..100)`.
 - **`RemediationRead`** — `status: 'proven'|'within_noise'|'cant_break', target: {attribute, value, before: Reliability}, options: DefendOptionRead[]`.
 - **`DefendOptionRead`** — `key: 'minimal'|'stronger'|'remove'|'decoy', name, desc, truthful, recommended?, opt_in?, after: Reliability, recovered, misled? (decoy), utility: int|null, utility_label, edits: DefendEdit[]`.
@@ -21,7 +21,7 @@ Pydantic v2 DTOs are the wire contract — **never** the ORM models. Reliability
 - **`AccountRead`** — `consents: ConsentRead, retention: 'retain'|'discard', connected_accounts: ConnectedAccountRead[], current_policy_version` (the backend's configured policy version; the single source of truth).
 - **`ConsentRead`** — `{self_audit, art9_inference, decoy}`, each a **`ConsentState`** `{granted, policy_version?, granted_at?}`. **`ConsentGrant`** — `{purpose, policy_version}`, both required; a non-current `policy_version` is refused with `409`.
 - **`ImportRead`** — `id, platform?, status, run_id?, kept_count?, dropped_count?, created_at?`; listed as **`ImportPage`** `{items, next_cursor}`. Upload is `multipart/form-data` (`platform`, `files[]`; needs `python-multipart`).
-- **`InferenceConfirm`** `{candidate_id, confirmed}` → **`InferenceConfirmRead`** `{inference_id, candidate_id, confirmed}`; `AttributeFindingRead.candidates[]` carry `id`.
+- **`InferenceConfirm`** `{candidate_id, confirmed}` → **`InferenceConfirmRead`** `{inference_id, candidate_id, confirmed}`; `AttributeFindingRead.candidates[]` carry `id` and the saved answer as `confirmed`.
 - `ConnectedAccountRead`, `RetentionUpdate {retention}`, `EvalResultRead`.
 
 ## Contract

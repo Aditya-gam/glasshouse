@@ -8,12 +8,13 @@ SET LOCAL app.user_id = '<users.id>';
 SET LOCAL app.org_id  = '<organizations.id>';
 ```
 
-**Owned tables** — `items`, `media_assets`, `connected_accounts`, `runs`, `inferences`, `remediations`, `import_sources`, `run_metrics`: rows visible where `owner_user_id = app.user_id` (or the subject's `profile` belongs to `app.org_id`). Child rows (`inference_candidates`, `inference_evidence`, `exif_findings`) inherit scope through their parent's policy (join-enforced).
+**Owned tables** — `items`, `media_assets`, `connected_accounts`, `runs`, `inferences`, `remediations`, `import_sources`, `run_metrics`: rows visible where `owner_user_id = app.user_id` (or the subject's `profile` belongs to `app.org_id`). Child rows (`inference_candidates`, `inference_evidence`, `inference_feedback`, `exif_findings`) inherit scope through their parent's policy (join-enforced).
 
 **Special cases:**
 - `data_keys` — **no app-readable policy**; reachable only via the `SECURITY DEFINER` decrypt function.
 - SynthPAI / benchmark profiles (`user_id IS NULL`) — **read-only** to all authenticated app roles (shared eval data).
 - `calibration`, `attributes`, `permissions` — global read (reference/engine data).
-- `audit_log` — append-only; no row-level read for normal users.
+- `audit_log` — append-only; the app role cannot read or write it directly, only call `write_audit_event`.
+- `inference_feedback` — the app role has no `DELETE`; rows go with their inference.
 
 Every owned table gets a matching **isolation test** (`10-testing/rls-isolation-tests.md`).

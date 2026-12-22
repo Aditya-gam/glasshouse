@@ -96,6 +96,8 @@ The app role has no privileges on `audit_log` today. Add a `SECURITY DEFINER` `w
 
 New table `inference_feedback (id, inference_id → inferences ON DELETE CASCADE, candidate_id → inference_candidates, confirmed bool, created_at)`, RLS as a child of `inferences`, one row per (inference, candidate) with upsert. The route takes `{candidate_id, confirmed}`, not `{value, confirmed}` as `inferences.md` says today, so a special-category value is never sent back to the server or stored twice.
 
+**Amendment, 2026-12-22 (coordinator):** `GET /v1/inferences/{id}` also returns the saved answer as `Candidate.confirmed` (optional). F4 requires feedback to persist across reloads and no read returned it. It is masked together with a special-category value.
+
 ### D8 — Retention: window and purge now; process-then-discard as its own task *(material)*
 
 - `users.retention` (`retain` | `discard`, default `retain`). `items.expires_at` is set at ingest from `RETENTION_DAYS` (env; **default 180, decided 2026-10-12 and stated in the consent text**, so the purge must honour it). The purge removes raw content and its objects; derived findings stay until the account is deleted, which is also what the consent text says. A daily arq cron job, `workers/purge.py`, hard-deletes expired items and their objects.
@@ -181,7 +183,8 @@ Each backend task updates the docs it invalidates in the same change (`00-tracea
 | Risk | Effect | Handling |
 |---|---|---|
 | Clerk self-deletion is off by default | F3 delete cannot remove the identity | Switch it on in the Clerk dashboard before F3; until then the backend erasure still works and the identity is left behind, which the UI must not hide |
-| Current AWS SDKs send checksums R2 has rejected | Uploads fail at deploy | Set checksum calculation to "when required" in the adapter; verify against R2 at M7, not here |
+| Current AWS SDKs send checksums R2 has rejected | Uploads fail at deploy | Done in the adapter (W0): checksums only "when required"; verify against R2 at M7, not here |
+| Consent to an older policy version still allows runs after the version changes | Processing under text the user has not seen | Decide before the M7 policy text |
 | `aiobotocore` lags `boto3` | Dependency friction | Fallback is `boto3` behind a threadpool; the port hides the choice |
 | Low disk on the dev Mac (about 22 GB free) | The object-store image and volumes add pressure | The image is small; the upload cap keeps volumes small; prune only with the user's say-so |
 | The local object store is not R2 | Behaviour differences surface late | The adapter's conformance test defines what we rely on (put, get, delete, list by prefix, signed requests, path-style addressing); the same test runs against R2 at M7 |

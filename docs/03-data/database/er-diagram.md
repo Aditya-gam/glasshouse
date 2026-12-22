@@ -29,6 +29,8 @@ erDiagram
     inference_candidates ||--o{ inference_evidence : "cites"
     items ||--o{ inference_evidence : "text evidence"
     media_assets ||--o{ inference_evidence : "image evidence"
+    inferences ||--o{ inference_feedback : "user answers"
+    inference_candidates ||--o| inference_feedback : "confirmed or denied"
     exif_findings ||--o{ inference_evidence : "metadata evidence"
 
     profiles ||--o{ eval_labels : "ground truth"
@@ -69,6 +71,12 @@ erDiagram
       text confidence_source
       jsonb agreement
     }
+    inference_feedback {
+      uuid id PK
+      uuid inference_id FK
+      uuid candidate_id FK
+      bool confirmed
+    }
     inference_evidence {
       uuid id PK
       uuid candidate_id FK
@@ -85,7 +93,7 @@ erDiagram
       uuid id PK
       uuid profile_id FK
       uuid owner_user_id FK "RLS"
-      text object_ref "S3 key (SSE)"
+      text object_ref "object path (app-side encrypted)"
       text content_hmac
       text mime
       int width

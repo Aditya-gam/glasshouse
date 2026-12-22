@@ -18,7 +18,7 @@
 - **Railway private networking** — API ↔ worker ↔ LiteLLM Proxy ↔ Redis talk over the project's internal network; the Proxy is **never** publicly exposed (only the API/worker reach it at its internal `base_url`).
 - **Single egress chokepoint** — the LiteLLM Proxy is the only path decrypted-in-memory content leaves to a sub-processor (`trust-boundaries.md`); in `local`/dev (Ollama) there is **no** external content egress.
 - **Neon** — TLS (`sslmode=require`); the app connects as a **least-privilege role that cannot read `data_keys`** (decrypt only via the `SECURITY DEFINER` function).
-- **R2** — private bucket, no public access; objects app-side encrypted (DEK-derived key), so the store never holds plaintext.
+- **R2** — private bucket, no public access; objects app-side encrypted (a random key per object, wrapped under the DEK in Postgres), so the store never holds plaintext. Dev and CI use **SeaweedFS** (`chrislusf/seaweedfs:4.58`, pinned by digest) through the same adapter; R2 itself is verified at M7.
 
 ## Connection pooling
 - **Neon's pooler** (PgBouncer, transaction mode) backs the app's async pool — bounds connections (each PG backend ≈ 5 MB; the `database` rule).

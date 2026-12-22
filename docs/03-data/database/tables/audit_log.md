@@ -12,4 +12,4 @@ Append-only record of export / delete / consent events.
 | `detail` | jsonb | non-sensitive metadata |
 | `created_at` | timestamptz | |
 
-Append-only (no updates/deletes). On user erasure, `user_id` is nulled but the event is retained for the legal-obligation record; never stores content.
+Append-only by construction: the app role has no privileges on the table and can only call `write_audit_event(action, detail)`, a `SECURITY DEFINER` function that takes the user from the RLS context and fails without one. Owner-engine callers must set that context too. On user erasure, `user_id` is nulled but the event is retained for the legal-obligation record; never stores content.
