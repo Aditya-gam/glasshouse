@@ -184,7 +184,7 @@ Each backend task updates the docs it invalidates in the same change (`00-tracea
 |---|---|---|
 | Clerk self-deletion is off by default | F3 delete cannot remove the identity | Switch it on in the Clerk dashboard before F3; until then the backend erasure still works and the identity is left behind, which the UI must not hide |
 | Current AWS SDKs send checksums R2 has rejected | Uploads fail at deploy | Done in the adapter (W0): checksums only "when required"; verify against R2 at M7, not here |
-| Consent to an older policy version still allows runs after the version changes | Processing under text the user has not seen | Decide before the M7 policy text |
+| Consent to an older policy version allowed runs after the version changed | Processing under text the user has not seen | Decided 2026-12-22: ask again before new processing (`launch-decisions.md`) |
 | `aiobotocore` lags `boto3` | Dependency friction | Fallback is `boto3` behind a threadpool; the port hides the choice |
 | Low disk on the dev Mac (about 22 GB free) | The object-store image and volumes add pressure | The image is small; the upload cap keeps volumes small; prune only with the user's say-so |
 | The local object store is not R2 | Behaviour differences surface late | The adapter's conformance test defines what we rely on (put, get, delete, list by prefix, signed requests, path-style addressing); the same test runs against R2 at M7 |
