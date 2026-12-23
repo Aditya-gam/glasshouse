@@ -28,7 +28,8 @@ The non-code prep to knock out **before** the build — much of it doable from a
 DATABASE_URL=                 # Neon (sslmode=require)
 REDIS_URL=                    # arq queue
 # crypto
-KMS_KEY_ID=                   # or MASTER_KEY for the MVP
+KMS_KEY_ID=                   # or MASTER_KEY for the MVP: openssl rand -hex 32
+DELETED_LOGIN_HASH_KEY=       # required: openssl rand -hex 32, not the MASTER_KEY
 # auth (Clerk — server side)
 CLERK_SECRET_KEY=
 CLERK_WEBHOOK_SECRET=

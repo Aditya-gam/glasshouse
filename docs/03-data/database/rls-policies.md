@@ -16,5 +16,9 @@ SET LOCAL app.org_id  = '<organizations.id>';
 - `calibration`, `attributes`, `permissions` — global read (reference/engine data).
 - `audit_log` — append-only; the app role cannot read or write it directly, only call `write_audit_event`.
 - `inference_feedback` — the app role has no `DELETE`; rows go with their inference.
+- `users` — the caller's own row only: `id` and `retention` readable, `retention` writable. Not forced on the owner role, because sign-in looks a user up before there is a user to scope to.
+- `export_bundles` — the caller must own the row **and** its run; no `DELETE` for the app role.
+- `deleted_logins` — no access for the app role; enabled with no policy.
+- Jobs that must see every user's rows (the purge, the staging sweep) run on the owner role with `row_security = off`: Postgres then raises an error if a policy would hide rows.
 
 Every owned table gets a matching **isolation test** (`10-testing/rls-isolation-tests.md`).

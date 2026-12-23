@@ -14,6 +14,6 @@ One normalized **text** item — the subject's own. (Images are `media_assets`.)
 | `content_hmac` | text | keyed HMAC for dedupe |
 | `embedding` | vector | **T1′** invertible → treated as personal data (pgvector) |
 | `is_subject_authored` | bool | **false → dropped at ingestion** (rule 5) |
-| `created_at` / `expires_at` | timestamptz | retention (configurable) |
+| `created_at` / `expires_at` | timestamptz | `expires_at` is always set for a user's post, 180 days after its import; null only for benchmark data |
 
-**Rules:** third-party items never persist (T3). The embedding is invertible, so it is **never** treated as anonymous and cascade-deletes with the item. Under process-then-discard, `text_ct` is dropped post-run (the embedding may be kept for re-retrieval per the user's choice — finalized in `retention-and-erasure.md`).
+**Rules:** third-party items never persist (T3). The embedding is invertible, so it is **never** treated as anonymous and cascade-deletes with the item. When a post expires, the row goes and every copy of its text is cleared (`retention-and-erasure.md`). Importing the same post again restarts its window. Process-then-discard is W7.

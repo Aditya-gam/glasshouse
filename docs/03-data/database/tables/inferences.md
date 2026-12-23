@@ -42,4 +42,6 @@ The attack output, **normalized** (the schema-decision). One `inferences` row pe
 | `marginal_effect` | numeric | **defend-filled** (causal ablation) |
 | `rationale_ct` | bytea | **T2**; Art. 9-scrubbed |
 
+**Missing text:** `span`, `rationale_ct` and `reasoning_ct` are cleared when a post expires (`retention-and-erasure.md`). Without a current `art9_inference` consent, an audit saves no special-category finding and no explanation at all (decided 2026-12-22), because an explanation of another finding can name a birthplace. A quote is saved only if it really appears in the cited post.
+
 **Rules:** special-category values are ciphertext (`value_ct`); `calibrated_reliability` is added by `measure`, never the attacker (separation). Evidence FKs give the dashboard its "six boring posts" join and defend its ablation target.

@@ -9,3 +9,5 @@ GDPR lawful basis, enforced.
 - **Lifecycle** — granted at onboarding (before any processing) and manageable in account settings; **revocation is immediate**; every grant/revoke → `audit_log` with the `policy_version`.
 - **Data rights need sign-in only** (decided by Aditya, 2026-12-22): the account page, export and deletion work without `self_audit` consent, so withdrawing consent never blocks access to or erasure of the data.
 - **A changed text needs a new consent** (decided by Aditya, 2026-12-22): a new audit, remediation or upload requires consent to the current policy version. Reading existing results, export and deletion do not.
+- **Declining special-category consent** (decided by Aditya, 2026-12-22): the finding and all explanations are not saved. The model provider still receives the posts and may work them out, so the consent text says both.
+- **Text version `2026-12-22`** (approved by Aditya): names Anthropic as the recipient, the 180-day deletion, the 30-day record of a deleted login, and what is not saved without special-category consent.

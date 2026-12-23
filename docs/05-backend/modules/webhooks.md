@@ -5,5 +5,6 @@
 `/webhooks/clerk` — keeps the `users`/`memberships` mirror in sync.
 
 - **Verify the webhook signature** (Svix) before processing.
-- Handle `user.created` / `user.deleted` (→ erasure flow) and membership/org sync.
+- `user.created` creates the row, unless that login was deleted in the last 30 days (`tables/deleted_logins.md`). `user.updated` changes an existing row and never creates one. `user.deleted` runs the erasure flow and remembers the login, even when there is no such user, because it can arrive before `user.created`.
+- Clerk retries events for about 28 hours, does not keep their order, and lets a message be replayed for 30 days. Membership/org sync is a follow-up.
 - One of only two public endpoints (with the Next.js app); idempotent handlers.

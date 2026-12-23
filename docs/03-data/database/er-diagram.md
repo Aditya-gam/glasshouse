@@ -43,6 +43,9 @@ erDiagram
 
     runs ||--o{ run_metrics : instrumented_by
     users ||--o{ audit_log : recorded
+    runs ||--o| export_bundles : "finished export"
+    users ||--o{ export_bundles : owns
+    runs ||--o| import_sources : "processes upload"
 
     attributes {
       text code PK
@@ -107,6 +110,29 @@ erDiagram
       text finding_type "gps|timestamp|camera|software"
       bytea value_ct "T2 (e.g. GPS)"
       timestamptz captured_at
+    }
+    import_sources {
+      uuid id PK
+      uuid profile_id FK
+      uuid run_id FK "ingestion run"
+      text platform
+      text method "upload|connector|loader"
+      int kept_count
+      int dropped_count
+      text staging_object_ref
+      bytea staging_key_ct "T2"
+    }
+    export_bundles {
+      uuid run_id PK "FK to runs"
+      uuid owner_user_id FK "RLS"
+      text object_ref
+      bytea wrapped_key "T2"
+      bool includes_special_category
+      timestamptz expires_at
+    }
+    deleted_logins {
+      text login_hmac PK "keyed hash; no link to users"
+      timestamptz expires_at "30 days"
     }
     connected_accounts {
       uuid id PK

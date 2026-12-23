@@ -12,4 +12,6 @@ Unifies the two subject kinds through one pipeline: self-audit users and SynthPA
 | `org_id` | uuid FK → `organizations` | future org-owned |
 | `created_at` | timestamptz | |
 
+**One `self` profile per user** (`uq_profiles_self_user`).
+
 `type='synthpai'` rows are synthetic (no data subject), unencrypted, and **exempt from erasure**; `type='self'` rows carry the user's encrypted, retention-bound content.

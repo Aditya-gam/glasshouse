@@ -10,7 +10,7 @@ The async unit of work.
 | `profile_id` | uuid FK → `profiles` | |
 | `type` | text | `attack \| eval \| remediation \| ingestion \| export` (the last two are created only by their own endpoints) |
 | `status` | run_status_t | `queued \| running \| succeeded \| failed \| canceled` |
-| `idempotency_key` | text UK | idempotent enqueue |
+| `idempotency_key` | text | idempotent enqueue; unique per profile, so two users may use the same key |
 | `attempts` | int | retry count |
 | `error` | text | terminal error (no content) |
 | `engine_version` | text | the (model+prompt+pipeline) pin for this run |

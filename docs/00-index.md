@@ -46,7 +46,7 @@ docs/
     database/
       overview.md                          ⭐  v2 (media/exif/connectors/calibration/normalized)
       er-diagram.md                        ⭐  full v2 ER
-      tables/                              ⭐  one file per table (22)
+      tables/                              ⭐  one file per table (24)
         users.md  organizations.md  memberships.md  permissions.md
         data_keys.md  consents.md  profiles.md
         connected_accounts.md ⭐NEW   import_sources.md
@@ -54,7 +54,7 @@ docs/
         attributes.md ⭐enriched  runs.md  inferences.md ⭐normalized
         eval_labels.md  eval_results.md  calibration.md ⭐NEW
         remediations.md ⭐updated  run_metrics.md  audit_log.md
-        inference_feedback.md ⭐NEW
+        inference_feedback.md ⭐NEW   export_bundles.md ⭐NEW   deleted_logins.md ⭐NEW
       indexes.md  rls-policies.md  retention-and-erasure.md  migrations.md  ⭐
     storage-tiers.md                       ⭐
     encryption.md                          ⭐

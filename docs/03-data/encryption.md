@@ -15,4 +15,4 @@ Objects (uploads, exports, media) never rely on server-side encryption: each obj
 `connected_accounts` access/refresh tokens are T2 ciphertext under the same DEK.
 
 ## Crypto-shred & dedupe
-Erasure deletes the DEK → all ciphertext (DB + backups + objects) is unrecoverable. Deduplication uses a **keyed HMAC** (`content_hmac`), never a plain hash (a plain hash of short text is reversible).
+Erasure deletes the DEK → all ciphertext in the database and the object store is unrecoverable. A backup is covered only if it does not contain `data_keys` (`09-infra-devops/backup-dr.md`). Deduplication uses a **keyed HMAC** (`content_hmac`), never a plain hash (a plain hash of short text is reversible).

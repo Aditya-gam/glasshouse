@@ -12,6 +12,8 @@ The single async unit (generic `/runs` + a `type`).
 | `GET` | `/v1/runs` | list, **cursor pagination**, scope-bound. |
 | `POST` | `/v1/runs/{id}:cancel` | request cancellation. |
 
-Idempotent via `runs.idempotency_key` (a retried `POST` returns the same run). Errors as problem+json.
+Idempotent via `runs.idempotency_key` (a retried `POST` returns the same run). The key only has to be unique among the user's own runs. Errors as problem+json.
+
+**Consent refusals (`403`)** have two problem types: `consent-missing` (never agreed, or withdrawn) and `consent-outdated` (agreed to an earlier text; show the current one and ask again). A remediation of a special-category finding also needs a current `art9_inference` consent.
 
 **Run types.** `POST /v1/runs` creates `attack`, `eval` and `remediation` runs only. `ingestion` and `export` runs are created **only** by their own endpoints (`POST /v1/imports`, `POST /v1/account/export`), because each needs input the generic route cannot carry. `RunStatus.type` can be any of the five, and all five are polled, streamed and listed the same way.

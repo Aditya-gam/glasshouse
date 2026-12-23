@@ -9,4 +9,7 @@ The hard gate (CLAUDE.md rule 7; GDPR lawful basis).
 - Revocation is immediate for new and queued runs; a run already executing is not interrupted. Consent events are written to `audit_log` in the same transaction as the change, so neither exists without the other.
 - One active row per user and purpose (`uq_consents_active`). A new grant closes the old row, which is kept as evidence.
 - A grant names the policy version the user saw; any version but the current one is refused.
+- **Consent is per text version** (decided 2026-12-22). New processing needs consent to the **current** version: `require_consent` raises `ConsentOutdatedError` for an older one, and `has_current_consent` is the same check for an optional part of a job. `has_special_category_consent` accepts any version, and is only for showing or exporting values that already exist.
+- Publishing a new version stops new audits, remediations and uploads for everyone until they agree. Release the frontend text first.
+- **Without `art9_inference` consent** the model is still asked for all attributes, but the special-category finding and every explanation are dropped before anything is saved. Agreeing later does not bring them back; that takes a new audit.
 - Deny-by-default (`security-privacy` rule): missing/ambiguous consent → block.

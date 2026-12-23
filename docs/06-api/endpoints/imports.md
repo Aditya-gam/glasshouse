@@ -9,7 +9,9 @@
 | `GET` | `/v1/imports/{id}` | `ImportRead {id, platform, status, run_id, kept_count, dropped_count, created_at}`. |
 
 - **What is uploaded:** the browser extracts only the files the adapter needs (`comments.csv` + `posts.csv` from a Reddit export; `data/tweets.js` from an X archive). The server also accepts a zip and treats all input as untrusted.
-- **Limits:** 50 MB per upload (env-configurable), enforced on the stream. Zips are never extracted to disk; members are read by allow-listed name, with limits on member count and uncompressed size.
+- **Limits** (`IMPORT_*`): 50 MB per upload, enforced as it arrives; 100 MB unpacked; 10,000 zip entries; 200,000 posts; 4 uploads at once per process. Zips are never extracted to disk; members are read by allow-listed name.
+- **Refusals:** `403` without a current consent, before the body is read. `413` too large. `422` not a readable export. `503` with `Retry-After` when too many uploads are in progress. An export that can be read but is damaged ends as a `failed` run, not a `422`.
+- **List:** `limit` (1 to 100, default 20) and `cursor`.
 - **Staging:** the raw upload is held as an encrypted object until the worker has processed it, then deleted. Third-party content never persists. Filenames are neither logged nor stored.
 
-**Status (2026-10-11):** shapes published; routes return 501 until W2 lands. Photos are added by M4.1.
+**Status (2026-12-22):** all three routes are built on the local backend branch `integration/write-paths` (not pushed). Not tested with a real Reddit or X export. Photos are added by M4.1.

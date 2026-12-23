@@ -6,8 +6,7 @@ Data-subject rights (GDPR Arts. 15/17/20).
 
 - **Access / portability (export)** — `POST /v1/account/export` assembles the user's own data (decrypted, structured) → an authenticated, expiring download. Never includes others' data or keys.
 - **Erasure** — `DELETE /v1/account`:
-  1. **crypto-shred** (delete the DEK → all ciphertext unrecoverable),
-  2. cascade delete owned rows,
-  3. delete object-storage media/artifacts,
-  4. retain `audit_log` (user_id nulled, legal-obligation basis); SynthPAI untouched.
+  1. delete the user's stored objects,
+  2. cascade delete owned rows, including the DEK (**crypto-shred**: ciphertext kept elsewhere is unrecoverable, except in a backup that also holds the key),
+  3. retain `audit_log` (user_id nulled, legal-obligation basis) and a keyed hash of the login for 30 days; SynthPAI untouched.
 - Both write to `audit_log`; both are idempotent + transactional. Also triggered by the Clerk `user.deleted` webhook.

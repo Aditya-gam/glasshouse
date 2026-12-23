@@ -5,10 +5,12 @@
 ## Backups
 - **Postgres (Neon)** — continuous WAL + **point-in-time restore (PITR)** to any moment in the retention window; plus a scheduled logical `pg_dump` to **R2** as an off-provider copy.
 - **Object storage (R2)** — bucket **versioning** + lifecycle; the off-provider DB dump guards against single-provider loss.
-- **No backup holds plaintext** — DB backups + dumps contain only **ciphertext** (T2) and synthetic/derived data; R2 objects are app-side encrypted. A leaked backup is useless without the DEKs.
+- **Backups hold some plaintext** (corrected 2026-12-22): posts, explanations and tokens are ciphertext, but `inference_evidence.span` (quotes) and `remediations.span_changes` (rewrites) are stored unencrypted, and so are most finding values. R2 objects are app-side encrypted. A leaked database backup would expose those columns, and it also holds the wrapped DEKs, which the master key opens.
 
 ## Crypto-shred vs. backups (the subtle, important rule)
 Crypto-shred works **because** backups hold only ciphertext: deleting a user's DEK (`data_keys`) renders that user's ciphertext **in the live DB, in PITR/WAL history, and in every dump** permanently unrecoverable — with no need to rewrite backups. **Therefore the DEK store must have the *shortest* backup retention** (ideally none, or a very short PITR window): a restore of an old backup that still contained a shredded DEK would *resurrect* erased data. This is a **hard rule** — `data_keys` (and only it) is excluded from long-lived backups; the ciphertext tables can be backed up freely.
+
+**Not met by the plan above, and open** (`11-roadmap/launch-decisions.md`): Neon's point-in-time restore covers the whole database, `data_keys` included. Within that window, a deleted account and purged posts can be restored. Decide the window at M7.4 and make the app's wording match.
 
 ## Disaster recovery
 - **RPO** — ≤ the PITR granularity (minutes) for the DB; ≤ the dump cadence for the off-provider copy.

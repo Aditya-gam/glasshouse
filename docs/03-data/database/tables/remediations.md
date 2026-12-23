@@ -14,8 +14,8 @@ One proposed-and-proven remediation for a targeted inference. **Advise-only** â€
 | `edited_text_ct` | bytea | **T2** suggested rewrite (text) |
 | `span_changes` | jsonb | localized `{span, op, replacement}` list (text) |
 | `artifact_ref` | text | object ref for a remediated image (image) |
-| `confidence_before` / `confidence_after` | numeric | **calibrated**, via the held-out evaluator |
-| `ci_before` / `ci_after` | jsonb | bootstrap intervals |
+| `confidence_before` / `confidence_after` | numeric | **raw** confidence of the held-out evaluator; calibrated on read, never returned as it is |
+| `ci_before` / `ci_after` | jsonb | bootstrap intervals, raw like the confidences |
 | `significant` | bool | drop beat the noise floor? |
 | `value_recovery_before` / `_after` | bool | true value in the adversary's top-3? |
 | `utility_score` | jsonb | meaning + readability (graded) |
@@ -23,4 +23,4 @@ One proposed-and-proven remediation for a targeted inference. **Advise-only** â€
 | `evaluator_engine_version` | text | the adversary engine pin |
 | `created_at` | timestamptz | |
 
-**Rules:** the before/after is measured by the **held-out independent adversary** on both endpoints (not the attacker); `significant` requires beating the noise floor; `is_decoy=true` requires the per-use consent (`ethics-and-tone.md`). Never implies false safety.
+**Rules:** the before/after is measured by the **held-out independent adversary** on both endpoints (not the attacker); `significant` requires beating the noise floor; `is_decoy=true` requires the per-use consent (`ethics-and-tone.md`). Never implies false safety. When a post expires, `edited_text_ct` and that post's `replacement` are cleared; the option still reads as an edit whose text is gone.
