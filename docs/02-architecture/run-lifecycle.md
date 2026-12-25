@@ -22,6 +22,6 @@ queued ──► running ──► succeeded
 ## Stage data flow
 - **Attack** — upload/connect → consent check → ingest (subject-authored only, encrypted) → enqueue `attack` → retrieve + joint profiler pass + self-consistency (N≈3) + targeted escalation → normalize → `inferences` + `run_metrics` → dashboard.
 - **Measure** — SynthPAI/VIP seeded once → `eval` run → match (deterministic + ambiguous-judge) vs `eval_labels` → `eval_results`; calibration + noise model are engine properties (`measure/*`).
-- **Defend** — user triggers `remediation` → ablation finds the minimal set → anonymizer (k≈3 feedback loop) proposes edits → **held-out independent adversary** re-attacks → paired-bootstrap before/after vs the noise floor → `remediations` → simulation view.
+- **Defend** — user triggers `remediation` → ablation finds the minimal set → anonymizer (k≈3 feedback loop) proposes edits → **held-out adversary** re-attacks, 5 attempts before and 5 after each edit → `remediations` → simulation view.
 
 Sub-step internals (retrieval, self-consistency, ablation, adversary) live in `04-ai-engine/*`; this is the orchestration shell.

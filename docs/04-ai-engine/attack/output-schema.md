@@ -6,7 +6,7 @@
 > - **Hard invalidations:** changing the **attribute set / value format / match rule** (upstream in `attributes-taxonomy.md`) changes this schema → recompute **calibration**, update **`attributes` enum + attack prompts**. Changing **this schema** → update **attack prompts (must emit it), instructor models, repositories/DTOs, measure parsing, frontend**.
 > - **Version:** v1
 
-The exact JSON the Profiler emits, per subject, per attack pass. It is the single contract that ties the attack stage to measure and defend: the gateway's `instructor` models validate against it, `measure/*` parses it to compute accuracy and feed calibration, and `defend/*` re-emits it (adversary) and annotates it (ablation). Everything here is **pinned to `attributes-taxonomy.md`** — this doc defines *shape*, the taxonomy defines *meaning, allowed values, and matching*.
+The exact JSON the Profiler emits, per subject, per attack pass. It is the single contract that ties the attack stage to measure and defend: the gateway's Pydantic models validate against it, `measure/*` parses it to compute accuracy and feed calibration, and `defend/*` re-emits it (adversary) and annotates it (ablation). Everything here is **pinned to `attributes-taxonomy.md`** — this doc defines *shape*, the taxonomy defines *meaning, allowed values, and matching*.
 
 ---
 
@@ -26,7 +26,7 @@ Local Ollama models degrade on deep/recursive schemas (Ollama's own guidance: ke
                          ─────────────►  AttributeGuess (canonical, §2–§5)  ◄─────────
 ```
 
-- **Emission layer — `RawAttributeGuess` (§9).** Flat and permissive: the model returns a free-text value and a self-confidence per candidate, plus evidence references and reasoning. This is the only thing the model has to produce reliably; `instructor` validates *this*.
+- **Emission layer — `RawAttributeGuess` (§9).** Flat and permissive: the model returns a free-text value and a self-confidence per candidate, plus evidence references and reasoning. This is the only thing the model has to produce reliably; the gateway client validates *this*.
 - **Canonical layer — `AttributeGuess` (§2–§5).** The typed, taxonomy-pinned object that `measure`, the DB, and the frontend consume. Produced from the emission by deterministic normalizers + the self-consistency aggregator + the Summarizer. **`defend` later writes `marginal_effect` into the evidence.**
 
 Decoupling means a flaky local model never breaks the typed contract — the worst case is a normalizer that can't resolve a free-text value, which is an explicit, catchable state, not a schema-validation failure mid-measure.
@@ -213,14 +213,14 @@ Decision: structured evidence objects (not a flat id list), so the contract carr
 - `span.start/end` are character offsets into the item's decrypted text at attack time; store the `quote` alongside so the highlight survives without re-decrypting.
 - `region` is a normalized `[0,1]` bbox into the image (resolution-independent), e.g., the storefront whose signage geolocates the photo (`image-inference.md`).
 - `proxy_score` + `citation_frequency` are **attack-populated** correlational signals for ranking the "why" (`evidence-attribution.md`) — explicitly **not** causal. `proxy_score` under-ranks implicit cues by design, so it is a ranking aid, never a truth claim.
-- `marginal_effect` is **null at attack time** and written later by `defend/attribution-ablation.md` (the item's measured leave-one-out effect on the independent adversary) — the **causal** counterpart to the attack-side `proxy_score`. The attacker *proposes* which items mattered; ablation *measures* how much.
+- `marginal_effect` is **null at attack time** and written later by `defend/attribution-ablation.md` (the item's measured leave-one-out effect on the held-out adversary) — the **causal** counterpart to the attack-side `proxy_score`. The attacker *proposes* which items mattered; ablation *measures* how much.
 - Image guesses commonly mix an `exif_finding` (deterministic GPS) and a `media_asset` region (VLM visual cue) in one candidate's evidence — both are first-class.
 
 ---
 
 ## 9. Emission layer — `RawAttributeGuess` (what the model actually returns)
 
-The shallow, permissive shape `instructor` validates straight from the LLM/VLM. Kept deliberately small for local-model reliability.
+The shallow, permissive shape the gateway client validates straight from the LLM/VLM. Kept deliberately small for local-model reliability.
 
 ```jsonc
 // RawProfilerOutput envelope: { engine_version, modality, subject_ref, guesses: [RawAttributeGuess] }
@@ -245,9 +245,9 @@ The model does **not** emit `value_type`, structured geo, `precision_level`, bra
 
 ---
 
-## 10. The validated types (instructor / Pydantic v2 sketch)
+## 10. The validated types (Pydantic v2 sketch)
 
-Illustrative — authoritative types live in code and are imported by the gateway's `instructor` wrapper (`llm-gateway.md`). The **emission** model is what `instructor` enforces; the **canonical** model is what `measure`/DB consume.
+Illustrative — authoritative types live in code and are imported by the gateway's Pydantic wrapper (`llm-gateway.md`). The **emission** model is what the gateway client enforces; the **canonical** model is what `measure`/DB consume.
 
 ```python
 from typing import Annotated, Literal, Union
@@ -327,7 +327,7 @@ class AttributeGuess(BaseModel):
                 raise ValueError(f"{self.attribute} requires value_type={VT[self.attribute]}")
         return self
 
-# ---- emission model (instructor enforces THIS on the raw LLM call) ----
+# ---- emission model (the gateway client enforces THIS on the raw LLM call) ----
 class RawEvidence(BaseModel):
     ref_id: str; quote: str | None = None
     region: "BBox | None" = None; rationale: str | None = None
@@ -349,7 +349,7 @@ class RawAttributeGuess(BaseModel):
 
 ## 11. Validation & failure policy
 
-- `instructor` validates the **emission** model; on failure the gateway runs a **bounded repair-retry (N≈2)**, then marks the run step `failed` — never an infinite loop (`llm-gateway.md`). The schema is the contract.
+- the gateway client validates the **emission** model; on failure the gateway runs a **bounded repair-retry (N≈2)**, then marks the run step `failed` — never an infinite loop (`llm-gateway.md`). The schema is the contract.
 - **Local Ollama:** pass the emission JSON schema to Ollama's `format` parameter for **constrained decoding** (shallow shape = high adherence), `temperature=0` for the single deterministic pass; `temp>0` only for the self-consistency samples.
 - **Normalization failures** (§6) are a *post-validation* state, not a schema error: drop the unresolvable candidate, possibly demote the guess to `abstained`, record the miss in `run_metrics`.
 - **Multimodal calibration caveat:** `text` and `image` are calibrated independently (`distribution-shift.md`). A consolidated `modality:"multimodal"` guess has no v1 calibration slice → report it under the **more conservative** of the two modality maps and flag "uncertain"; a dedicated multimodal slice is roadmap. The Summarizer only emits `multimodal` when it actually fused evidence from both passes.
@@ -435,7 +435,7 @@ class RawAttributeGuess(BaseModel):
 | `evidence[].marginal_effect` | written by `defend/attribution-ablation.md` |
 | Art. 9 `value` + `reasoning` | encrypted columns + consent gate (`attributes.is_art9`, CLAUDE.md rules 6–7) |
 
-The **independent adversary** (`defend/independent-adversary.md`) emits this *same* schema on edited content; before/after is a diff of two `ProfilerOutput`s for the affected attribute — which is exactly why a single, stable contract matters.
+The **held-out adversary** (`defend/independent-adversary.md`) emits this *same* schema on edited content; before/after is a diff of two `ProfilerOutput`s for the affected attribute — which is exactly why a single, stable contract matters.
 
 ---
 
@@ -450,6 +450,6 @@ The **independent adversary** (`defend/independent-adversary.md`) emits this *sa
 ---
 
 ## 15. Cross-references
-- **`llm-gateway.md`** — ✓ reconciled: it now specifies `format=<emission JSON schema>` (full-schema constrained decoding, Ollama ≥0.5.0 — the release that added schema-constrained `format`), matching `prompts/output-formats.md` §3, so the gateway hands `instructor`'s emission schema straight to Ollama.
+- **`llm-gateway.md`** — ✓ reconciled: it now specifies `format=<emission JSON schema>` (full-schema constrained decoding, Ollama ≥0.5.0 — the release that added schema-constrained `format`), matching `prompts/output-formats.md` §3, so the gateway hands the gateway client's emission schema straight to Ollama.
 - **`03-data/database/tables/inferences.md`** (when authored) must hold: ranked candidates, the structured confidence (`raw`/`source`/`agreement`), the evidence join with `marginal_effect`, `engine_version`, and `status`. Note this against that leaf.
 - **`attributes-taxonomy.md` §"Output schema (per attribute guess)"** is the earlier flat sketch (single `predicted_value` + `top3` + `raw_confidence` + `hardness`). **This doc supersedes it**: `candidates[]` replaces `predicted_value`+`top3`; `confidence{}` replaces the bare float; `hardness` moves to the measure-join layer (it is a benchmark-item property, not an attacker output). Leave a one-line pointer there when we next touch the taxonomy.

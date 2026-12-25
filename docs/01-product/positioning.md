@@ -13,6 +13,6 @@
 
 **What we're not:** a deletion tool, a people-search/OSINT tool, or a social-media manager.
 
-**The wedge:** the proven before/after (*0.86 → 0.21*) plus a credible SynthPAI number — a feature-shaped **"hire me" artifact** aimed squarely at redact.dev.
+**The wedge:** the proven before/after (*found in 5 of 5 attempts, then 0 of 5*) plus a credible SynthPAI number — a feature-shaped **"hire me" artifact** aimed squarely at redact.dev.
 
 **Sources:** [redact.dev](https://redact.dev/) · [Whitebridge.ai](https://whitebridge.ai/).

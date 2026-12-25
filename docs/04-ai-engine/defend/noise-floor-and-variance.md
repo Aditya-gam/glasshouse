@@ -1,68 +1,43 @@
-# Defend — Noise Floor & Variance (is the drop real?)
+# Defend — Variance (is the drop real?)
 
 > **Dependencies** (see `00-traceability.md`)
-> - **Depends on:** `defend/independent-adversary.md` (the N re-attack runs), `attack/confidence-and-self-consistency.md` (where the per-pass samples come from), `measure/benchmarking.md` + `calibration.md` (Job-1 estimation of the noise model), `measure/distribution-shift.md` (reliability honesty), `feasibility-and-cost.md` (N cap)
-> - **Consumed by:** `defend/attribution-ablation.md` (per-item Δ gated by the floor), `defend/text-remediation.md` + `image-remediation.md` (the "proven drop" they report), `07-frontend/user-flows/defend-simulation.md` (intervals + "within noise" state), `03-data/database/tables/remediations.md` + `calibration.md`
-> - **Hard invalidations:** the noise model is an **adversary-engine property** — changing the adversary model/pipeline/N re-estimates it (re-run in Job 1). A stale floor silently mis-judges significance.
-> - **Version:** v1
+> - **Depends on:** `defend/independent-adversary.md` (the rule and the attempts), `attack/confidence-and-self-consistency.md` (where the variation comes from)
+> - **Consumed by:** `defend/text-remediation.md` + `image-remediation.md`, `07-frontend/user-flows/defend-simulation.md`, `03-data/database/tables/remediations.md`
+> - **Hard invalidations:** changing the number of attempts or the thresholds changes what "proven" means → update the rule, the screen and this page together.
+> - **Version:** v2 (2026-12-22, migration `0020`). Replaces the noise floor and the paired bootstrap on confidence.
 
-The safeguard that stops us claiming a confidence drop that is just sampling noise. LLM attacks are stochastic (self-consistency runs at `temperature > 0`), so the **same** content re-attacked gives **different** confidences run to run — in the literature, identical-input scores swing dramatically. A raw before/after pair (`0.86 → 0.21`) therefore mixes a real effect with noise. This doc defines the **noise floor** (how much movement is just noise) and the **significance rule** (when a drop beats it). Two failure modes it prevents: **false positives** (claiming a drop that's noise — actively dangerous as false safety for the at-risk persona) and **false negatives** (missing a real drop).
+LLM attacks vary: the same text attacked again can give a different answer. One before/after pair therefore mixes a real effect with chance. This page says how we keep chance out of the claim.
 
-## The methodology
-We follow the eval-statistics standard ("Adding Error Bars to Evals," Anthropic 2024): treat each before/after as a **paired experiment**, report **bootstrap** confidence intervals, and exploit the pairing for power at small N.
+## The rule
+Count attempts, not confidence. **Proven** = the true value found in at least 4 of 5 attempts before the edit and at most 1 of 5 after (`independent-adversary.md`). `app/domain/remediation.py` holds the rule in one place (`is_proven`). With more than 5 attempts the same shares apply; with fewer, nothing is proven.
 
----
+## Why the earlier design was dropped
+It compared the adversary's confidence before and after, and required the drop to beat a "noise floor".
+- The floor was never measured. A placeholder of 0.10 stood in for it.
+- Confidence is about the model's own top answer, right or wrong. A decoy that worked made the model sure of a false answer, so there was no drop, and the result read "within noise".
+- Confidence was raw. It may not be shown to anyone, so it should not decide what they are told either.
 
-## 1. The noise floor = the adversary's run-to-run variance (the decision: global, from Job 1)
-The floor is a **property of the adversary engine**, measured once and reused — exactly like calibration:
-- **Estimated in Job-1 benchmarking** on the **adversary** engine (defense validates with the independent adversary, not the Profiler): re-attack benchmark items repeatedly → the spread of confidence on identical inputs.
-- **Stored per `(attribute, modality, confidence-level)`** — variance is **heteroscedastic** (typically larger in the mid-confidence range than near 0/1), so a single global number would mis-judge; we bucket by level. Pinned to the adversary's `engine_version`.
-- **Reused** as the significance margin for every before/after, so remediation pays nothing to "know" the noise.
-- **Local sanity check** — the per-remediation samples (below) flag gross outliers where local spread far exceeds the global expectation.
+## How often the rule is wrong
+Binomial, attempts assumed independent, calculated on 2026-12-22:
 
-Why not estimate per-remediation: a stable variance needs many samples; the affordable per-remediation N≈3–5 would estimate the noise *with a noisy ruler*. Job 1 has the data; remediation reuses the result — the same logic as calibration.
+| Rule | An edit that does nothing passes (one option / any of three) | A real drop from 90% to 5% is caught |
+|---|---|---|
+| more than half before, not after | 25% / 47% | 99% |
+| **at least 4 before, at most 1 after** | **3.5% / 8.9%** | **90%** |
+| 5 before, 0 after | 0.1% / 0.3% | 46% |
 
----
+The first column is the worst case, at a find rate of 50%. Attempts on the same text by the same model may be less independent than assumed, which would make the real error rates higher. The first real runs should check this.
 
-## 2. The significance rule (the decision: paired bootstrap vs the floor)
-Per remediation, the independent adversary runs **N self-consistency samples** on the **original** (blind) and **N** on the **edited** (blind) content — the runs it already does (`independent-adversary.md`). Then, with **no extra model calls**:
-1. **Bootstrap each endpoint** — resample the N samples (~1000×) → a confidence CI for *before* and for *after*. (This is why N runs suffice: the bootstrap recovers the sampling distribution from the samples we already have.)
-2. **Bootstrap the paired difference** — because it's the same content, resample the paired runs to get a CI on the **drop** itself (more power at small N than two independent means).
-3. **Significant iff** the difference CI **excludes zero by at least the global noise-floor margin** for that `(attribute, modality, level)`.
+## Where the variation comes from
+Local models are sampled at a raised temperature. Claude takes no temperature, so its runs differ by the model's own default sampling. How much they differ is unknown until the first real runs. If all five always agree, five attempts say no more than one.
 
-Report the **interval**, never a point: `0.84 [0.79–0.88] → 0.22 [0.17–0.28]`, drop `0.62 [0.55–0.69]`.
+## Reporting
+- **Not proven** → show the counts and say that the attempts do not show a clear change. Never a quiet success (`ethics-and-tone.md`).
+- **Proven with one find left** → say so: "found in only 1 of 5 attempts".
+- **Results from before 2026-12-22** have no counts. They are never shown as proven.
+- The API's status value is still called `within_noise`.
 
-**Value-recovery is the primary, noise-robust signal.** The binary *"true value in the adversary's top-3 before, out after"* is far less noise-sensitive than the confidence float, so it is the headline safety claim; the calibrated confidence drop (gated by the rule above) is the **magnitude**.
+## What stays in the database
+The raw confidences and their bootstrap intervals are still stored, for a later calibration. They are never returned as they are. `calibration.noise_std` is kept and unused.
 
----
-
-## 3. What a remediation emits
-`before [CI] → after [CI]`, `difference [CI]`, `significant: bool`, `value_recovery_flip: bool`, plus the adversary `engine_version` and the floor version used. Consumed by the dashboard, the `remediations` table, and `attribution-ablation.md`.
-
----
-
-## 4. Reporting honesty (esp. at-risk)
-- **Not significant → "no proven drop / within noise,"** never a quiet success. False safety is harmful (`ethics-and-tone.md`).
-- **Value flips but confidence drop within noise** → report the value-recovery as the win, confidence as "directionally down, within noise."
-- Always **intervals, not points**; an "uncertain" state when the CI is wide (`distribution-shift.md`).
-
----
-
-## 5. Gate on attribution (coupling to ablation)
-The floor gates **per-item attribution** too: in `attribution-ablation.md`, an item's leave-one-out marginal effect counts as a **real** contributor only if **it** beats the noise floor. A per-item Δ within noise is **not attributable** — preventing "these 3 posts caused it" claims built on noise.
-
----
-
-## 6. Cost & failure modes
-- **Cost:** the only model cost is the N adversary re-attacks per endpoint (already counted in `independent-adversary.md`); the bootstrap (~1000 resamples) and the floor lookup are **pure compute, no model calls**. Per-remediation N default ≈ 5 (a touch above the attack's N=3, since variance estimation benefits slightly).
-- **No global floor yet** (new, un-benchmarked adversary engine) → fall back to per-remediation bootstrap variance with a **wider margin** and mark the result **provisional**.
-- **Degenerate zero-variance** (all N identical) → still apply the **global** floor; never claim infinite significance from a lucky-identical local sample.
-
-## 7. Cross-references
-- **`measure/benchmarking.md` + `calibration.md`** — Job 1 must additionally estimate the **adversary engine's run-to-run noise model** (variance per `attribute, modality, confidence-level`) alongside its calibration, pinned to the adversary `engine_version`. Likely the same `calibration` table or a sibling `noise_model` (note for the data subtree).
-- **`attribution-ablation.md`** — per-item `marginal_effect` is gated by this floor.
-- **`defend/text-remediation.md` + `image-remediation.md`** — the "proven drop" they surface is this significant, interval-reported delta + value-recovery flip.
-- **`07-frontend/user-flows/defend-simulation.md`** — render intervals and the "within noise"/"uncertain" states, with value-recovery as the headline.
-
-## 8. Open parameters (finalize during implementation)
-Per-remediation N (default ≈5) · bootstrap iterations (default 1000) · the noise-floor margin (k×σ or a percentile of the Job-1 run-to-run delta distribution) · confidence-level bucketing for the heteroscedastic noise model.
+**Open: what a percentage in Defend would mean.** Calibrating these confidences gives the chance that the model's *top answer* is right, not the chance that the user's value was found. After a decoy that can be high while the user is well hidden. Settle this before paying for a calibration of the adversary. Until then Defend shows counts only.

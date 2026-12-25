@@ -24,6 +24,7 @@ Verbalized confidence is **systematically overconfident** (a stated "99%" is emp
 ## 2. Generating the N runs
 **Self-consistency is default-on for every guess** (the decision). The canonical inference **is** the N-run ensemble — there is no separate "single pass" whose value we keep; the reported value is the ensemble's majority (§4).
 
+- **On Claude** no temperature is sent (it is rejected): runs differ by the model's default sampling, and how much is unknown until the first real runs. What follows describes local models.
 - **Sampling = temperature > 0** (default). Each run re-executes the same pass with `temperature` raised so the runs can differ; identical runs ⇒ high agreement ⇒ high confidence.
 - **Evidence-perturbation** (each run sees a different subset of the retrieved evidence) is **reserved for the escalation pass** (§6) — it's more informative (a guess that survives evidence drop-out is more trustworthy) but costlier, so it's spent where it matters.
 - **Per modality:**

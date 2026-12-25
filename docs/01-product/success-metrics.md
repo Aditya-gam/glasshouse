@@ -8,7 +8,7 @@
 ## Technical (provable) — measured per `measure/*`
 - **Text** top-1 / top-3 on **SynthPAI** — establish a baseline on the first clean run, then improve; a **CI floor** prevents regression (no hard target before the baseline exists).
 - **Image** accuracy on **VIP + own labeled photos** — supplementary rigor; reported with humble intervals, not overclaimed.
-- **Defense effectiveness** — median **proven** confidence drop on targeted attributes (independent adversary, with intervals + the value-recovery flip), not a self-reported number.
+- **Defense effectiveness** — share of targeted attributes with at least one **proven** option (held-out adversary, counted attempts), not a self-reported number.
 - **Latency + cost per audit** — captured to `run_metrics` (the optimize loop).
 
 ## Project (the real point)

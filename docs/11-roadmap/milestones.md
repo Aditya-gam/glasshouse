@@ -7,7 +7,7 @@
 | **M0** | Foundations | config/db/models/Alembic, auth + RLS, crypto (+ round-trip/shred tests) |
 | **M1** | Ingest + Attack (text) | ingestion (+drop test), gateway client, attack-text + self-consistency → `inferences` |
 | **M2** | Measure | eval + SynthPAI fixture + calibration + noise model + **CI eval-gate** (the cited number) |
-| **M3** | Defend (text) | ablation + anonymizer loop + independent adversary + noise floor → `remediations` (**the 0.86→0.21 moment**) |
+| **M3** | Defend (text) | ablation + anonymizer loop + held-out adversary + counted attempts → `remediations` (**the before/after moment**) |
 | **M4** | Images | media/EXIF ingestion + VLM attack + image remediation |
 | **M5** | API + Frontend | the `/v1` API + guided wizard + dashboard + attribution + defend simulation + trust view |
 | **M5.W** | Write paths | consent, upload + ingestion run, encrypted object storage, erasure, retention + purge, export, confirm/deny; Onboarding / Connect / Account live (`plans/write-paths.md`) |

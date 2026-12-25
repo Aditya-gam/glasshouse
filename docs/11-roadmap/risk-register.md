@@ -18,5 +18,5 @@ Living list — action the **High** ones first; revisit each milestone. Sev = li
 | 10 | **Async/queue correctness** — at-least-once double-apply, lost jobs | Med | Idempotency keys; idempotent jobs; DLQ; per-run budget abort (`run-lifecycle`, `workers`) |
 | 11 | **VLM cost/latency** — per-image VLM calls are pricey | Med | CLIP triage pre-filter + budget cap; supplementary framing (`image-inference`) |
 | 12 | **Decoy backfire** — opt-in false-attribute could harm an at-risk user | Med | Off-by-default; global opt-in + per-use confirm; persona warnings; truthful shown alongside (`ethics-and-tone`) |
-| 13 | **Vendor lock/limits** — Neon/Railway/R2/Clerk pricing or quota shifts | Low | Attached-resources (swappable handles); provider-agnostic gateway (`architecture`, `infra`) |
+| 13 | **Vendor lock/limits** — Neon/Railway/R2/Clerk pricing or quota shifts | Low | Attached-resources (swappable handles); models sit behind one gateway, but the live app depends on Claude by decision, 2026-12-22 (`architecture`, `infra`) |
 | 14 | **Cross-repo contract drift** — polyrepo FE/BE desync if the generated client isn't regenerated after an API change | Med | Backend publishes `openapi.json`; frontend CI **drift guard** fails on a stale client; Schemathesis on the backend (ADR 0013, `contract-tests`) |

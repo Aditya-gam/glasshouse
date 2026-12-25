@@ -15,6 +15,6 @@ Two **co-primary** personas. The dashboard always shows all 8 attributes; a **pe
 
 The per-attribute, per-persona **severity matrix** is authoritative in `attributes-taxonomy.md`; the lens consumes it (e.g., `location` = *extreme* for at-risk, *moderate* for job-seeker).
 
-**At-risk raises the bar** — stronger tone rules (no alarmism, no false safety — `ethics-and-tone.md`) and stronger guarantees (the safety claim rests on the independent-adversary proof; an adversary **panel** for location is the roadmap high-assurance mode).
+**At-risk raises the bar** — stronger tone rules (no alarmism, no false safety — `ethics-and-tone.md`) and stronger guarantees (the claim rests on the held-out adversary, one Claude model, and must say so; an adversary **panel** for location is the roadmap high-assurance mode).
 
 **Not a v1 persona:** the exec/brand (multi-subject) protectee — the roadmap enterprise extension (`out-of-scope-and-roadmap.md`).

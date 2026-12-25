@@ -11,7 +11,8 @@ The non-code prep to knock out **before** the build — much of it doable from a
 - [ ] **Cloudflare R2** — a bucket + an S3-compatible API token.
 - [ ] **Vercel** — the `frontend` repo.
 - [ ] **Clerk** — auth app (publishable + secret keys + webhook signing secret + JWKS URL).
-- [ ] **An LLM provider** — Anthropic / OpenAI / Gemini key (cited runs; held in the proxy).
+- [ ] **Anthropic** — an API key in a workspace of its own with a spend limit (held in the proxy, `gateway/.env`).
+- [ ] **Neon role** — the owner role must be allowed to bypass row-level security (`BYPASSRLS`). Migration `0016`, the hourly purge and the upload sweep stop with an error otherwise.
 - [ ] **Sentry** (optional) — error/trace DSN.
 - [ ] **KMS** — AWS/GCP KMS, *or* note "MVP: env master key → upgrade later."
 

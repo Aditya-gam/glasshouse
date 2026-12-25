@@ -31,7 +31,7 @@ To avoid self-deception, distinct roles use **distinct models/contexts**:
 ## How the three stages wire together
 - **Attack** → the four agents produce `inferences` (value, top-3, raw confidence, evidence, reasoning) per `attack/output-schema.md`.
 - **Measure** → Job 1 benchmarks + calibrates the engine on SynthPAI/VIP; Job 2 turns raw confidence into calibrated, label-free reliability for the user (`measure/*`).
-- **Defend** → the anonymizer proposes minimal edits; the independent adversary re-attacks; before/after confidence is reported, attributed via ablation/proxy (`defend/*`).
+- **Defend** → the anonymizer proposes minimal edits; the held-out adversary re-attacks; the attempts that found the value are counted before and after, attributed via ablation/proxy (`defend/*`).
 
 ## Reuse posture
 - **Adapt** AutoProfiler's *published method* (repo has no license → method-only, no code copied) — re-fitted to our guardrails (consent gate, no-logging, encryption, separation).

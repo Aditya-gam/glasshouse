@@ -40,9 +40,9 @@ Marginal cost per audit ≈ 0. Fixed cost = the server + DB. **Embeddings + vect
 | Slot | Capable model needed? | Dev (free/local) | Cited-run (cloud) |
 |---|---|---|---|
 | Profiler (text inference) | **Yes** | Ollama 27–32B | frontier |
-| VLM (image) | **Yes** | local VLM (Qwen2.5-VL / Gemma 3) | o3 / Gemini 2.5 Pro |
+| VLM (image) | **Yes** | local VLM (Qwen2.5-VL / Gemma 3) | a Claude model, chosen at M4 |
 | Anonymizer | yes (mid ok) | Ollama mid | mid-tier frontier |
-| Independent adversary (**evaluator**) | **Yes** (for rigor) | Ollama 27–32B | frontier (≠ Profiler model) |
+| Held-out adversary (**evaluator**) | **Yes** (for rigor) | Ollama 27–32B | a different Claude model, no weaker than the Profiler |
 | Feedback adversary (editor refines vs it) | **Yes** | Ollama 27–32B | frontier (≠ evaluator **and** ≠ Profiler) |
 | Match-judge (ambiguous only) | yes (mid ok) | Ollama mid | mid-tier (≠ Profiler) |
 | Utility-judge (defense) | yes (mid ok) | Ollama mid | mid-tier (≠ anonymizer; may share with match-judge) |
@@ -50,7 +50,7 @@ Marginal cost per audit ≈ 0. Fixed cost = the server + DB. **Embeddings + vect
 | Tagger | no | small local / skip | cheap-tier / skip |
 | Retriever, consolidation, location-judge | **no** | free libs | free libs |
 
-**Provider strategy (locked, v1 — provider-agnostic):** slots resolve to a vendor **at deploy via the LiteLLM config**; "frontier / mid / cheap-tier / local" are **capability tiers, not vendor commitments** (Claude, Gemini, GPT-class, and local Ollama are all swappable). The one hard constraint is the **separation chain** — the evaluator adversary must be a different model/family from the profiler, the feedback adversary, the anonymizer, and the judges (`llm-gateway.md`).
+**Provider strategy (decided by Aditya, 2026-12-22): Claude only.** Every slot of the live app is a Claude model, so one company receives people's posts. Ollama stays for local development. The gateway could route elsewhere, but adding a company needs a new decision and a new consent text. The hard constraint is the **separation chain**: evaluator adversary, profiler, feedback adversary, anonymizer and judge are different models (`llm-gateway.md`).
 
 ## Options-to-test matrix (try, measure, then finalize)
 | Component | Candidate options (cheap → costly) | Trade-off | Measure to decide |
@@ -73,7 +73,7 @@ Marginal cost per audit ≈ 0. Fixed cost = the server + DB. **Embeddings + vect
 7. **Eval on a subset** for iteration; full SynthPAI rarely.
 
 ## Local-first dev workflow
-- **Ollama exposes an OpenAI-compatible API (incl. `/embeddings`); LiteLLM points at it exactly like a cloud provider** — same code, swap the model name in config (`local` vs `cloud` profile).
+- **Ollama exposes an OpenAI-compatible API (incl. `/embeddings`); LiteLLM points at it exactly like a cloud provider** — same code, swap the model name in config (`local` vs `claude` profile).
 - Build/debug the whole pipeline on local models → $0. Switch the profile to cloud only for the cited benchmark.
 - Local model picks by Mac RAM *(confirm: 16 vs 32 GB)*: 16 GB → Qwen3 8B / Phi-4 14B; 32 GB → Qwen3 32B (competes with much larger cloud models on routine tasks). Honest ceiling: local handles ~70–80%; frontier still wins hardest reasoning — so local numbers are for dev, cited numbers come from cloud.
 
@@ -84,4 +84,4 @@ Marginal cost per audit ≈ 0. Fixed cost = the server + DB. **Embeddings + vect
 - **PII:** Microsoft Presidio (Apache-2.0)
 - **Vectors:** pgvector
 - **EXIF:** `piexif` / `Pillow` / `exiftool`
-- **Gateway:** LiteLLM (provider-agnostic, cost tracking, routing)
+- **Gateway:** LiteLLM (budget, cost tracking, routing)

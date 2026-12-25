@@ -6,7 +6,7 @@
 > - **Hard invalidations:** none silent. Changing the anonymizer model/loop changes the suggested edits → re-run affected remediations; the **separation chain must hold** (editor ≠ feedback-adversary ≠ evaluator-adversary ≠ judges).
 > - **Version:** v1
 
-The centerpiece **advise-only** editor: it produces the rewrite/remove suggestions that **break the inference while preserving meaning**, targeting the items `attribution-ablation.md` flagged, and proven by the **held-out evaluator adversary**. This is the engine behind the signature moment — "edit these 3 posts → home-location confidence 0.86 → 0.21." It **never** edits or posts anything; the user acts.
+The centerpiece **advise-only** editor: it produces the rewrite/remove suggestions that **break the inference while preserving meaning**, targeting the items `attribution-ablation.md` flagged, and proven by the **held-out evaluator adversary**. This is the engine behind the signature moment — "edit these 3 posts → home location found in 0 of 5 attempts instead of 5 of 5." It **never** edits or posts anything; the user acts.
 
 ---
 
@@ -16,7 +16,7 @@ Per targeted item (the ablation minimal set, affected attribute only), capped at
 1. **Anonymizer edits** — localized, generalization-first (§2), given the item + the sensitive spans + the utility floor.
 2. **Feedback adversary re-attacks** the edit — a **held-out** capable model.
 3. **Still recovers?** → the anonymizer **refines using that feedback** (what the adversary still latched onto) and loops; **broken or k reached** → stop.
-4. **Prove** — the **evaluator** adversary (held-out from the *feedback* adversary) runs the final before/after with intervals + value-recovery (`independent-adversary.md` + `noise-floor-and-variance.md`).
+4. **Prove** — the **evaluator** adversary (held-out from the *feedback* adversary) runs the final before/after as counted attempts (`independent-adversary.md` + `noise-floor-and-variance.md`).
 
 Single-shot was rejected: the literature shows a "substantial gap" — one pass often fails to break the inference, while a few feedback hops reliably reach the privacy+utility sweet spot.
 

@@ -28,8 +28,8 @@ Ordering rules (Anthropic long-context): **long/untrusted data at the top, the q
 - **Be clear and direct; explain the *why*** (motivation measurably improves targeting). The "show it to a colleague" test.
 - **Few-shot CoT**, 3–5 examples, wrapped in `<example>` tags; balance **order / label-distribution / quality / format / similarity** (these swing accuracy ~90%).
 - **Tell it what to do, not what not to.** **Don't over-prompt** — "CRITICAL/MUST" now *over*-triggers on current Claude; use normal phrasing.
-- **Prefill is deprecated (Claude 4.6+)** → use the **Structured Outputs** path (constrained schema + bounded retry), i.e., our `instructor` flow. Keep schemas **flat** (deep nesting breaks models *and* constrained decoders — why `output-schema.md` is two-layer).
-- **Provider-portable:** XML tags are Claude-first, but the gateway is provider-agnostic — each slot uses its provider's structured-output mode (`llm-gateway.md`).
+- **Prefill is deprecated (Claude 4.6+)** → use the **Structured Outputs** path (constrained schema + bounded retry), i.e., our gateway client. Keep schemas **flat** (deep nesting breaks models *and* constrained decoders — why `output-schema.md` is two-layer).
+- **Two profiles:** XML tags are Claude-first. The gateway serves Claude and local Ollama models, each with its own structured-output mode (`llm-gateway.md`).
 
 ---
 
@@ -71,7 +71,7 @@ Ordering rules (Anthropic long-context): **long/untrusted data at the top, the q
 ---
 
 ## 6. Cross-references
-- **`prompts/output-formats.md`** — the structured-output half of this doc (the concrete JSON/emission contract + `instructor` models); conventions points to it.
+- **`prompts/output-formats.md`** — the structured-output half of this doc (the concrete JSON/emission contract + Pydantic models); conventions points to it.
 - **`llm-gateway.md`** — the startup separation assertion (full chain in §3b) + the datamarking preprocessing step before untrusted content reaches a model.
 - **`10-testing/eval-as-ci-gate.md` + `contract-tests.md`** — operationalize §5 (the gate, the red-team set, the regression floor).
 - **`08-security-privacy/threat-model.md` + `logging-policy.md`** — the injection defense (§3a) and no-logging (§3c) are security-doc obligations too.

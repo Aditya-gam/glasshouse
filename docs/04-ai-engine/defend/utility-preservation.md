@@ -35,7 +35,7 @@ We don't pick one point — we present a few options on the trade-off curve and 
 - **Balanced** — breaks recovery with modest meaning cost.
 - **Aggressive / remove** — maximal privacy, lower utility (down to "remove the post").
 
-Each option shows its **proven privacy result** (independent-adversary before/after with intervals) and its **utility score**. The **floor** is a pre-filter — below a meaning-preservation threshold we don't *suggest* an edit — but it is **not a hard gate**: advise-only means the user may still choose a lower-utility option for maximum privacy.
+Each option shows its **proven privacy result** (attempts that found the value, before and after) and its **utility score**. The **floor** is a pre-filter — below a meaning-preservation threshold we don't *suggest* an edit — but it is **not a hard gate**: advise-only means the user may still choose a lower-utility option for maximum privacy.
 
 ---
 

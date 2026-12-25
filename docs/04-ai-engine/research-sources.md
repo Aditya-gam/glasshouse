@@ -55,7 +55,7 @@ The bibliography our design borrows from. **Methodology now lives in the authore
 | promptfoo | promptfoo.dev | eval-as-CI-gate, regression floor, injection/PII red-team |
 
 ## Gateway, infra & free/local tooling
-LiteLLM (self-hosted **Proxy** gateway — routing, budget caps) · `instructor` (Pydantic-validated structured output) · Ollama (local models, JSON-schema constrained decoding) · Microsoft Presidio (local PII/NER) · GeoNames via `geopy`/`pgeocode` (geocoding) · sentence-transformers + **pgvector** (embeddings/retrieval) · `Pillow`/`piexif`/`exiftool` (EXIF). All free/local except the capable-LLM slots in `feasibility-and-cost.md`.
+LiteLLM (self-hosted **Proxy** gateway — routing, budget caps) · the gateway client (Pydantic-validated structured output) · Ollama (local models, JSON-schema constrained decoding) · Microsoft Presidio (local PII/NER) · GeoNames via `geopy`/`pgeocode` (geocoding) · sentence-transformers + **pgvector** (embeddings/retrieval) · `Pillow`/`piexif`/`exiftool` (EXIF). All free/local except the capable-LLM slots in `feasibility-and-cost.md`.
 
 ---
 
@@ -72,5 +72,5 @@ ETH-SRI = MIT (attribute the papers); AutoProfiler = method-only; SynthPAI = syn
 ## Formerly-open questions — now resolved (pointers)
 1. Single-call vs agentic attack → **always-on retrieval + joint-8 + targeted escalation; self-consistency default-on** (`attack/text-inference.md`, `confidence-and-self-consistency.md`).
 2. Location matching granularity → **LLM-judge hierarchical-graded** (`attributes-taxonomy.md`).
-3. Defense objective → **independent-adversary value-recovery + noise floor + utility floor** (`defend/*`).
+3. Defense objective → **held-out-adversary value-recovery + noise floor + utility floor** (`defend/*`).
 4. Attack output shape → **superseded** by `attack/output-schema.md` (the old `value/top3/confidence/hardness` sketch is retired; `hardness` moved to the measure-join).

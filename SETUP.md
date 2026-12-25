@@ -12,9 +12,10 @@ You **don't need any of this to start.** The tracer bullet → M4 run entirely l
 
 ## 1. Generate yourself (no account) — run each, save the output
 ```bash
-openssl rand -hex 32   # → MASTER_KEY            (MVP encryption key)
-openssl rand -hex 32   # → LITELLM_MASTER_KEY    (proxy admin)
-openssl rand -hex 32   # → LITELLM_VIRTUAL_KEY   (app → proxy)
+openssl rand -hex 32                      # → MASTER_KEY              (encryption key; exactly this format)
+openssl rand -hex 32                      # → DELETED_LOGIN_HASH_KEY  (a different value)
+echo "sk-master-$(openssl rand -hex 24)"  # → LITELLM_MASTER_KEY      (proxy admin; must begin with sk-master-)
+openssl rand -hex 24                      # → LITELLM_SALT_KEY        (never change it later)
 ```
 
 ## 2. Accounts — settings + what to copy
@@ -34,6 +35,7 @@ DATABASE_URL=            # Neon pooled (sslmode=require); local uses docker-comp
 DATABASE_URL_DIRECT=     # Neon direct — Alembic migrations
 REDIS_URL=               # Railway Redis (prod); local = redis://localhost:6379
 MASTER_KEY=              # openssl rand -hex 32
+DELETED_LOGIN_HASH_KEY=  # openssl rand -hex 32
 CLERK_SECRET_KEY=
 CLERK_WEBHOOK_SECRET=
 CLERK_JWKS_URL=
@@ -42,7 +44,8 @@ R2_ACCESS_KEY_ID=
 R2_SECRET_ACCESS_KEY=
 R2_BUCKET=iea-media
 LITELLM_BASE_URL=        # local = http://localhost:4000 ; prod = Railway proxy URL
-LITELLM_VIRTUAL_KEY=     # openssl rand -hex 32
+GATEWAY_PROFILE=         # local (Ollama) or claude (paid)
+LITELLM_VIRTUAL_KEY=     # empty for local; for claude, printed once by `make gateway-key`
 ```
 **`frontend/.env`**
 ```
@@ -52,9 +55,10 @@ NEXT_PUBLIC_API_URL=     # dev = http://localhost:8000 ; prod = deployed backend
 ```
 **gateway / LiteLLM proxy** *(holds the real provider key — the app never does)*
 ```
+# gateway/.env in the backend repo; read by the proxy container only
 ANTHROPIC_API_KEY=
-LITELLM_MASTER_KEY=      # openssl rand -hex 32
-# LITELLM_VIRTUAL_KEY (above) is registered in the proxy config as the app's key
+LITELLM_MASTER_KEY=      # begins with sk-master-
+LITELLM_SALT_KEY=        # openssl rand -hex 24
 ```
 **CI (I'll push via `gh secret set` at the infra stage)**: `NEON_API_KEY`, `CLOUDFLARE_API_TOKEN`, `HF_TOKEN`.
 

@@ -12,7 +12,7 @@
 |---|---|
 | **Backend** | FastAPI (Python 3.12) · **uv** (deps + lockfile) · SQLAlchemy 2.0 async + Alembic · `arq` (Redis) workers · pydantic v2 · `httpx` · `pydantic-settings` (12-factor env) |
 | **Database** | PostgreSQL + **pgvector** (embeddings) + **pgcrypto** (field encryption); per-user DEK wrapped by **KMS** |
-| **AI gateway** | **LiteLLM Proxy** (self-hosted Docker) · `instructor` (Pydantic-validated structured output) |
+| **AI gateway** | **LiteLLM Proxy** (self-hosted Docker, pinned by digest) · Pydantic-validated structured output |
 | **Models** | **Ollama** (local/dev, $0) · cloud **LLM + VLM** (cited runs) — slots in `feasibility-and-cost.md` |
 | **Free/local libs** | sentence-transformers (embeddings) · GeoNames via `geopy`/`pgeocode` · Microsoft Presidio (PII) · `Pillow`/`piexif`/`exiftool` (EXIF) · CLIP (image triage) |
 | **Frontend** | Next.js App Router · TypeScript strict · **pnpm** · Tailwind v4 · TanStack Query · **generated OpenAPI client** (`@hey-api/openapi-ts`) + **Zod** at the trust boundary |

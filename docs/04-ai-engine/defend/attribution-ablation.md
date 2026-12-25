@@ -6,7 +6,7 @@
 > - **Hard invalidations:** the result is pinned to the **adversary `engine_version` + noise-floor version**; a stale adversary or floor → re-run. Changing the **ablation method** changes the attribution.
 > - **Version:** v1
 
-The **causal** counterpart to the attack-side proxy: it measures which items *actually* drive the inference (not just which the model claimed), fills `marginal_effect`, and produces the actionable **"edit these N posts"** minimal set — the target deferred from `evidence-attribution.md`. Everything is measured against the **independent adversary**, gated by the **noise floor**.
+The **causal** counterpart to the attack-side proxy: it measures which items *actually* drive the inference (not just which the model claimed), fills `marginal_effect`, and produces the actionable **"edit these N posts"** minimal set — the target deferred from `evidence-attribution.md`. Everything is measured against the **held-out adversary**, gated by the **noise floor**.
 
 ## The crux: redundancy breaks leave-one-out
 If two posts *each independently* pin your city, removing either alone changes nothing, so naive leave-one-out (LOO) scores **both ~0** and reports "nothing to edit" — missing the "six boring posts together" case that is the product's whole point. The literature confirms LOO "lacks robustness." The fix is **clustering redundant items + a greedy minimal-sufficient-subset search**.
@@ -14,12 +14,12 @@ If two posts *each independently* pin your city, removing either alone changes n
 ---
 
 ## 1. The method (the decision)
-Operates on the **original** content (to *find* the target; the before/after later *validates* it), against the single independent adversary, **affected attribute only**.
+Operates on the **original** content (to *find* the target; the before/after later *validates* it), against the single held-out adversary, **affected attribute only**.
 
 1. **Scope** — take the **top-k** proxy-ranked suspect items (`evidence-attribution.md`), not the whole footprint.
 2. **Cluster redundancy** — group semantically-redundant suspects using the **meaning-clustering reused from self-consistency**, so two posts that each independently pin the city become **one "cause" cluster** (and both end up flagged). This is the cheap, built-in version of Cluster-Shapley's idea.
 3. **Greedy minimal-sufficient-subset search** — greedily remove the cluster/item whose removal most drops the adversary (cheap **N=1 probes**, below), continuing until the adversary can **no longer recover** the value (out of top-3). Then **prune**: add any removed item back if recovery stays broken without it. What remains is the **subset-minimal** removal set = the "edit these N posts" target. Linear in k, not exponential.
-4. **Confirm** — on that final minimal set's before/after, run the **full N self-consistency + paired bootstrap vs the noise floor** (`noise-floor-and-variance.md`) for the rigorous significance claim.
+4. **Confirm** — on that final minimal set's before/after, run the **counted attempts, 5 before and 5 after** (`noise-floor-and-variance.md`) for the rigorous significance claim.
 
 `marginal_effect` per item/cluster = the calibrated confidence-drop attributed at its removal step, **gated by the floor** (a drop within noise → not attributable, recorded ~0).
 

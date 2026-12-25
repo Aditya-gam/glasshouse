@@ -11,4 +11,5 @@ The pgcrypto + KMS envelope.
 - *(Prod KMS:* the app KMS-unwraps the **master key** in memory per request and passes it as the bound parameter; the per-user DEK is still unwrapped only inside the function — `unwrap_dek` is the master-key step, not a per-user-DEK handoff to the app.)*
 - Objects (`services/objects.py`): each object is encrypted **app-side** with AES-256-GCM under its own random key, and that key is wrapped **inside Postgres** by `encrypt_field` under the user's DEK. Callers store the object path and the wrapped key together on an RLS-scoped row and never take either from a request. Errors: `ObjectUnrecoverable` (the DEK is gone), `InvalidTag` (tampered or truncated), `ObjectNotFound`.
 - **Bound parameters stay out of errors:** every engine that passes the master key sets `hide_parameters=True`; otherwise SQLAlchemy prints the key in the message of an unhandled database error.
+- **`s2k-mode=1`** in `encrypt_field` and `provision_user_dek`, the only two places that encrypt with pgcrypto (`03-data/encryption.md`). `get_master_key()` refuses a key in the wrong format.
 - **Never logs keys or plaintext** (rule 1).

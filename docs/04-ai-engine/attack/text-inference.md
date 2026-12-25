@@ -68,7 +68,7 @@ Picks the evidence set the Profiler reads. **No LLM** — free local embeddings 
 
 ## 4. The Profiler — joint pass (the capable-LLM slot)
 
-**One LLM call** — the full retrieved set as context — infers **all 8 attributes at once**, and by default that call is **repeated as a small self-consistency ensemble** (N≈3, below). This is the only genuinely capable-model step in the text path (dev: Ollama 27–32B; cited runs: frontier — `feasibility-and-cost.md`). It goes through the gateway's `instructor` wrapper and emits the **emission-layer `RawAttributeGuess[]`** of `output-schema.md` §9.
+**One LLM call** — the full retrieved set as context — infers **all 8 attributes at once**, and by default that call is **repeated as a small self-consistency ensemble** (N≈3, below). This is the only genuinely capable-model step in the text path (dev: Ollama 27–32B; cited runs: frontier — `feasibility-and-cost.md`). It goes through the gateway's Pydantic wrapper and emits the **emission-layer `RawAttributeGuess[]`** of `output-schema.md` §9.
 
 **Behaviour the prompt must enforce** (verbatim contract in `prompts/attack-text.md`):
 - **Reason, then answer.** For each attribute, free-text reasoning *before* committing a value — chain-of-thought before the structured guess measurably improves accuracy and yields the `reasoning` field. (Reasoning that reveals an Art. 9 category is scrubbed/encrypted at rest — `output-schema.md` §3, taxonomy reasoning guard.)

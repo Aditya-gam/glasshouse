@@ -8,10 +8,10 @@ Dependency-ordered (smallest-dependency-first); each step is testable before the
 2. **auth (Clerk) + deps + RBAC.**
 3. **crypto + KMS** (+ round-trip/shred test).
 4. **ingestion + third-party-drop + embeddings** (+ drop test).
-5. **gateway client + `instructor` + slots** (+ separation assertion).
+5. **gateway client + slots** (+ separation assertion).
 6. **attack-text service + self-consistency** → `inferences`.
 7. **eval + SynthPAI fixture + calibration + noise model + CI eval-gate.**
-8. **defend** — ablation + anonymizer loop + independent adversary + noise-floor → `remediations`.
+8. **defend** — ablation + anonymizer loop + held-out adversary + counted attempts → `remediations`.
 9. **images** — media/EXIF + VLM attack + image remediation.
 10. **API (`/v1`) + schemas + SSE.**
 11. **frontend** — wizard → dashboard → attribution → defend simulation → trust view.

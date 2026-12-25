@@ -24,7 +24,7 @@ These are **properties of the engine** and therefore transfer to new inputs — 
 Runs on the user's own footprint, which has no stored answer key, so we **never** score the user's guesses against SynthPAI. Instead:
 - The **raw** confidence for a guess about the user comes from the model — its self-reported score, or better, **self-consistency** (repeat/perturb and use agreement fraction). No labels needed. See `per-user-scoring.md`.
 - We pass that raw number through the **Job 1 calibration map**, so the user sees calibrated reliability, not a vibe.
-- The **defense before/after** is measured **directly and relatively** on the user's data (can an independent adversary still recover the attribute after the edit?). This needs no external labels. See `../defend/overview.md`.
+- The **defense before/after** is measured **directly and relatively** on the user's data (can the held-out adversary still find the value after the edit?). This needs no external labels. See `../defend/overview.md`.
 - The user is their **own ground truth** — they know their real city — so before/after is self-verifiable.
 
 ## The analogy (keep this in the README)

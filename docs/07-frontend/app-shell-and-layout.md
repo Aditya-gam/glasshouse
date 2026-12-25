@@ -25,7 +25,7 @@ The structural layer (information architecture + layout) the **Claude Design** p
 ## Layout patterns (structural intent)
 - **Dashboard** — responsive grid of `AttributeCard`s (1-col mobile → 2 → 3/4), ordered by the active persona lens; each card: value · **calibrated reliability band** · severity chip (icon + label + heatmap accent) · top-evidence peek · "fix this" → **Attribution** (→ Defend).
 - **Attribution** — two-pane (`md+`): the item/evidence list with highlighted spans + image-bbox overlays | the inference summary + **confirm/deny**. Single column, stacked, on mobile.
-- **Defend simulation** — the **hero** before→after: the calibrated `0.86 → 0.21` with intervals + the **value-recovery flip**, a frontier selector (minimal → stronger → remove → [opt-in] decoy), and the edit **diff**. The **no-false-safety** note is persistent here.
+- **Defend simulation** — the **hero** before→after: in how many of 5 attempts the value was found, before and after, a frontier selector (minimal → stronger → remove → [opt-in] decoy), and the edit **diff**. The **no-false-safety** note is persistent here.
 - **Accuracy / Trust** — the SynthPAI numbers + the calibration curve + the medical-test analogy. Public on `(marketing)`, **and linked inbound** from the dashboard's calibrated-reliability affordance.
 
 ## Responsive & a11y

@@ -11,7 +11,7 @@ The entry point to the product subtree — a tight summary; each section points 
 ## What it is
 A **privacy-first web app** that runs the adversary's **attribute-inference attack on the user's *own* footprint** (text **and** images), **measures** the engine against a public benchmark so the numbers aren't circular, then helps the user **break** the inference and **proves** the result. Three stages, end to end — **Attack → Measure → Defend**.
 
-**The signature moment:** *"home-location confidence 0.86 → 0.21 after editing 3 posts."* That single, proven before/after is the demo, the eval, and the headline metric at once.
+**The signature moment:** *"home location found in 5 of 5 attempts before, 0 of 5 after editing 3 posts"* (an example of the format, not a result). That single, proven before/after is the demo, the eval, and the headline metric at once.
 
 ## The problem (→ `problem-and-threat.md`)
 Every consumer privacy tool operates on what you *explicitly* posted — keyword filters, typed PII, deletion. None address **inference**: what a modern LLM can *deduce* from a pile of individually-harmless posts and unremarkable, people-free photos (location, occupation, age…), at high accuracy — and which **keyword/anonymization defenses don't stop**. No consumer product shows a person what an adversary can infer about *them* and helps them break it.
@@ -19,7 +19,7 @@ Every consumer privacy tool operates on what you *explicitly* posted — keyword
 ## The three stages (→ `04-ai-engine/*`)
 - **Attack** — infer the **8 attributes** from the user's posts/photos, each with **evidence** and a **calibrated** confidence (text: a multi-agent profiler; image: EXIF + a context-only VLM).
 - **Measure** — benchmark the *engine* on **SynthPAI** (text) and **VIP + own photos** (image), and calibrate confidence → empirical reliability, so claims are grounded, not self-graded.
-- **Defend** — for each high-confidence inference, suggest the **minimal** truthful edit (or remove / strip-EXIF / crop), then **re-attack with an independent adversary** and report the **proven** drop with intervals.
+- **Defend** — for each high-confidence inference, suggest the **minimal** truthful edit (or remove / strip-EXIF / crop), then **re-attack with a different Claude model** and report in how many of 5 attempts the value was still found.
 
 ## Two co-primary personas (→ `personas.md`)
 - **Privacy-conscious job-seeker** — professional-reputation exposure (occupation, education, controversial content).

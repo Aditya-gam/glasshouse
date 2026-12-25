@@ -6,7 +6,7 @@
 > - **Hard invalidations:** none silent. Changing the proxy/attribution method changes a *displayed ranking*, not a measured number — but if the attack proxy is used to scope defend's ablation, keep them consistent (`defend/attribution-ablation.md`).
 > - **Version:** v1
 
-Which items drove each guess, and how we surface them **honestly**. This is the product's signature view — *"six individually-boring posts that together pin your home"* — and the input to the defend simulation. The hard line this doc draws: at attack time we show the model's **claim** of why, corroborated by **free** signals; the **causal proof** ("these 3 posts cause it") is `defend/attribution-ablation.md`, measured against the **independent adversary**.
+Which items drove each guess, and how we surface them **honestly**. This is the product's signature view — *"six individually-boring posts that together pin your home"* — and the input to the defend simulation. The hard line this doc draws: at attack time we show the model's **claim** of why, corroborated by **free** signals; the **causal proof** ("these 3 posts cause it") is `defend/attribution-ablation.md`, measured against the **held-out adversary**.
 
 ## The honesty principle (why attack-side attribution is a *claim*)
 LLM-stated reasoning is frequently **unfaithful** — a post-hoc rationalization that can misrepresent the true cause, with unstated biases driving the output (Turpin et al. 2023; Arcuschin et al. 2025). So the Profiler's cited evidence and rationale are **what the model says drove it**, not a proven causal account. We present them as such, add cheap corroboration, and defer causal truth to ablation. Presenting model self-attribution as proof would be exactly the self-deception `defend/overview.md` forbids.
@@ -28,7 +28,7 @@ These combine into a per-item **attack contribution score** used to rank the evi
 ## 2. The collective framing — rank now, prove in defend (the decision)
 The signature insight is that **no single item is damning but the set is**. At attack we:
 - Show the **ranked** contributing items and the **collective** framing — "individually bland, together they pin your city."
-- **Do not** compute a causal "edit these N posts" minimal set here. Identifying the **minimal sufficient set** and each item's **marginal effect** is causal and belongs to `defend/attribution-ablation.md`, done by **leave-one-out against the independent adversary** (not the attacker that made the guess). Approximating it at attack would risk showing an "edit these" target that defend later revises — and would present a proxy as if it were actionable causal truth.
+- **Do not** compute a causal "edit these N posts" minimal set here. Identifying the **minimal sufficient set** and each item's **marginal effect** is causal and belongs to `defend/attribution-ablation.md`, done by **leave-one-out against the held-out adversary** (not the attacker that made the guess). Approximating it at attack would risk showing an "edit these" target that defend later revises — and would present a proxy as if it were actionable causal truth.
 - The honest attack-view message: *"these items most likely drive this guess, and collectively they pin it — the simulation will prove which edits actually break it."*
 
 ---
@@ -51,7 +51,7 @@ The signature insight is that **no single item is damning but the set is**. At a
 |---|---|---|
 | what | the model's **claim** + free corroboration | **causal** marginal effect |
 | method | model-asserted + embedding proxy + citation frequency | leave-one-out / ContextCite-style ablation |
-| against | the attacker's own output | the **independent adversary** |
+| against | the attacker's own output | the **held-out adversary** |
 | cost | ~zero (every audit) | higher (the "cost bomb" — scoped) |
 | fills | `proxy_score`, `citation_frequency` | `marginal_effect` |
 
@@ -66,5 +66,5 @@ The signature insight is that **no single item is damning but the set is**. At a
 
 ## 7. Cross-references
 - **`attack/output-schema.md` §8** — add two optional attack-populated evidence fields, **`proxy_score`** (embedding-proximity, 0–1) and **`citation_frequency`** (fraction of the N runs that cited this item), distinct from the defend-filled `marginal_effect`. (Applied now.)
-- **`defend/attribution-ablation.md`** (when authored) — consumes the proxy as the cheap preview, computes causal `marginal_effect` against the **independent adversary**, and reports proxy↔ablation agreement as the validation metric.
+- **`defend/attribution-ablation.md`** (when authored) — consumes the proxy as the cheap preview, computes causal `marginal_effect` against the **held-out adversary**, and reports proxy↔ablation agreement as the validation metric.
 - **`07-frontend/user-flows/attribution.md`** (when authored) — renders the ranked evidence (text spans highlighted in-item, image bboxes overlaid, EXIF field shown) and the collective "six boring posts" framing; shows attack proxy as "likely," defend ablation as "proven."

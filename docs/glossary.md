@@ -10,7 +10,7 @@
 - **Self-consistency** — run an inference N times; agreement (meaning-clustered) = the raw confidence.
 - **Calibration** — map from raw confidence → empirical accuracy (per attribute/modality), measured in Job 1.
 - **Noise floor** — the engine's run-to-run variance; a before/after drop must beat it.
-- **Independent adversary** — a held-out, different model that re-attacks to *prove* a remediation (editor ≠ judge).
+- **Held-out adversary** — a different Claude model that is not told what was changed and re-attacks to test a remediation (editor ≠ judge). Called "independent adversary" before 2026-12-22, when it was planned to come from another company.
 - **Ablation** — leave-one-out (greedy minimal-set) to find which items causally drive an inference (`marginal_effect`).
 - **Persona lens** — a reversible view that reorders attribute severity (job-seeker ↔ at-risk); never hides.
 - **Advise-only** — the product suggests edits/removals; never acts on any platform.

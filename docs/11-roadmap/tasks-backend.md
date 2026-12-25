@@ -80,6 +80,8 @@ One PR per task. Order: WC → W0 → W1 → W2 → W3 → W4 → W5 → W6 → 
 - [ ] W6 — confirm/deny (`inference_feedback`, `{candidate_id, confirmed}`) — (⟵ WC) — [inferences, plans/write-paths D7] — done: upsert, 404 for non-owned **Built 2026-12-22** on `integration/write-paths` (not pushed, CI not run), migration `0012`; the detail read also returns the saved answer (`Candidate.confirmed`).
 - [ ] W7 — process-then-discard — (⟵ W4) — [retention-and-erasure] — done: raw text + staging objects gone after a `discard` run, derived results kept, reads report "content discarded"
 
+**Also on `integration/write-paths`** (`69bdd98`, 2026-12-23, not pushed, CI not run; full suite on this Mac 516 passed, 2 skipped): key hardening (`0019`), proof by counted attempts (`0020`), the Claude gateway. **In progress:** stoppable jobs (`claude/stoppable-jobs`), which also fixes `POST /v1/runs` queueing a job before its row is committed. No real model has been called yet.
+
 ## M6 — Connectors
 - [ ] M6.1 — connected_accounts + OAuth (encrypted tokens, read-only) — (⟵ M0.8) — [connectors] — done: link/revoke, token T2
 - [ ] M6.2 — Reddit + Mastodon live pull — (⟵ M6.1, M1.1) — [connector-*] — done: own content, third-party scrubbed

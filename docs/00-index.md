@@ -100,7 +100,7 @@ docs/
       attack-image.md                      ⭐  VLM; hierarchical geo-CoT; single-pass; context-only; EXIF-blind
       anonymize-text.md                    ⭐  FgAA editor; localized span-edits; self-arbitration; decoy gated
       adversary-judge.md                   ⭐  reference-anchored judges; adversary reuses attack; bias-controlled
-    llm-gateway.md                         ✅  (LiteLLM Proxy; instructor; slots; budget caps)
+    llm-gateway.md                         ✅  (LiteLLM Proxy; Claude slots; one total budget)
     research-sources.md                    ✅  (v2 — reconciled this pass)
 
   05-backend/

@@ -59,7 +59,7 @@ EXIF findings are emitted as `exif_finding` evidence (`output-schema.md` §8). T
 ---
 
 ## 4. Layer 2 — VLM visual inference (the capable slot)
-**One VLM call per triaged image** (dev: local Qwen-VL/Gemma; cited: cloud frontier — `feasibility-and-cost.md`; exact model is a tested param). Through the gateway's `instructor` wrapper; emits the emission-layer `RawAttributeGuess` (`output-schema.md` §9). Runs **regardless of whether EXIF is present** — recovering location from a metadata-stripped photo is the entire point.
+**One VLM call per triaged image** (dev: local Qwen-VL/Gemma; cited: cloud frontier — `feasibility-and-cost.md`; exact model is a tested param). Through the gateway's Pydantic wrapper; emits the emission-layer `RawAttributeGuess` (`output-schema.md` §9). Runs **regardless of whether EXIF is present** — recovering location from a metadata-stripped photo is the entire point.
 
 **Behaviour the prompt enforces** (verbatim in `prompts/attack-image.md`):
 - **Context/scene only — never analyse depicted people's faces/bodies** (§7). Read the *environment*: architecture, vegetation, signage, language on signs, road markings, license plates, sun/shadow, store logos, sports paraphernalia.

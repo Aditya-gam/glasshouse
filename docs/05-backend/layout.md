@@ -13,7 +13,7 @@ backend/app/
                  consent · connected_accounts · calibration · audit
   ingestion/   parse + DROP third-party + encrypt + embed + EXIF; sources/ (upload/connector/loader)
   retrieval/   embeddings + pgvector (text) · CLIP triage (image)
-  gateway/     client.py (OpenAI client @ proxy base_url) · instructor models · slots
+  gateway/     client.py (OpenAI client @ proxy base_url) · prompts · slots
   services/    ingestion · inference(Attack) · eval(Measure) · anonymize(Defend)
                consent · erasure · export
   workers/     queue.py · attack · eval · remediation · purge

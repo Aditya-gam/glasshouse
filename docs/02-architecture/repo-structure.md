@@ -16,7 +16,7 @@ backend/
 │   ├── repositories/         the ONLY place SQL lives
 │   ├── domain/               pure logic (matching, scoring, clustering, ablation, noise) — no IO
 │   ├── workers/              arq tasks (attack, eval, remediation)
-│   ├── gateway/              LiteLLM Proxy client (instructor) — the single model egress
+│   ├── gateway/              LiteLLM Proxy client — the single model egress
 │   ├── db/                   session, RLS GUCs, engine
 │   ├── auth/                 Clerk JWT/JWKS, RBAC, webhooks
 │   ├── ingestion/ retrieval/ source adapters · embedding retrieval

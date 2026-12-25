@@ -10,7 +10,7 @@
 ## Crypto-shred vs. backups (the subtle, important rule)
 Crypto-shred works **because** backups hold only ciphertext: deleting a user's DEK (`data_keys`) renders that user's ciphertext **in the live DB, in PITR/WAL history, and in every dump** permanently unrecoverable — with no need to rewrite backups. **Therefore the DEK store must have the *shortest* backup retention** (ideally none, or a very short PITR window): a restore of an old backup that still contained a shredded DEK would *resurrect* erased data. This is a **hard rule** — `data_keys` (and only it) is excluded from long-lived backups; the ciphertext tables can be backed up freely.
 
-**Not met by the plan above, and open** (`11-roadmap/launch-decisions.md`): Neon's point-in-time restore covers the whole database, `data_keys` included. Within that window, a deleted account and purged posts can be restored. Decide the window at M7.4 and make the app's wording match.
+**Decided 2026-12-23: backups live at most 7 days**, and the consent text says so. This covers both Neon's restore window and the `pg_dump` copies on R2. Within those 7 days a deleted account and purged posts can still be restored, because `data_keys` is in the same database. After any restore, deletions and purges from the time since the backup must be applied again before the app is opened. Configure and test this at M7.4.
 
 ## Disaster recovery
 - **RPO** — ≤ the PITR granularity (minutes) for the DB; ≤ the dump cadence for the off-provider copy.
