@@ -12,7 +12,7 @@ The async unit of work.
 | `status` | run_status_t | `queued \| running \| succeeded \| failed \| canceled` |
 | `idempotency_key` | text | idempotent enqueue; unique per profile, so two users may use the same key |
 | `attempts` | int | retry count |
-| `error` | text | terminal error (no content) |
+| `error` | text | why the run failed, as a code clients read: `consent_missing`, `consent_outdated`, `interrupted`, or NULL. Never content |
 | `engine_version` | text | the (model+prompt+pipeline) pin for this run |
 | `created_at` / `finished_at` | timestamptz | |
 

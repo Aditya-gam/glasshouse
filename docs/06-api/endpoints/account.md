@@ -8,11 +8,11 @@ Data-subject rights + consent.
 |---|---|---|
 | `GET` | `/v1/account` | `AccountRead {consents, retention, connected_accounts, current_policy_version}`. `consents` is `ConsentRead {self_audit, art9_inference, decoy}`, each a `ConsentState {granted, policy_version, granted_at}`. |
 | `POST` | `/v1/account/consents` | `ConsentGrant {purpose, policy_version}` → `200 AccountRead`. `policy_version` is the version the client displayed; a version that is not the server's current one is refused with `409` so the user is shown the current text. |
-| `DELETE` | `/v1/account/consents/{purpose}` | revoke → `204`. Revocation is immediate and stops processing; it does not delete data. |
+| `DELETE` | `/v1/account/consents/{purpose}` | revoke → `204`. Revocation is immediate and also stops a running audit or edit test, whose results are lost; it does not delete data. |
 | `PUT` | `/v1/account/retention` | `RetentionUpdate {retention: retain \| discard}` → `200 AccountRead`. |
 | `POST` | `/v1/account/export` | **`202` + `run_id`** — an `export` run assembles the DSAR bundle. |
 | `GET` | `/v1/account/export/{run_id}` | owner-only, expiring download of the finished bundle. |
-| `DELETE` | `/v1/account` | **erasure**, synchronous → `204`: audit event → delete objects → delete the user (cascade + crypto-shred). The client then deletes the Clerk identity. `503` (`erasure-busy`) while an audit is running; nothing is deleted then. |
+| `DELETE` | `/v1/account` | **erasure**, synchronous → `204`: audit event → delete objects → delete the user (cascade + crypto-shred). The client then deletes the Clerk identity. `503` (`erasure-busy`) when a job is still saving after 10 seconds, such as a large import; nothing is deleted then. A running audit does not cause it. |
 
 Every consent/export/erase writes to `audit_log` through `write_audit_event`.
 
@@ -28,4 +28,4 @@ Every consent/export/erase writes to `audit_log` through `write_audit_event`.
 
 **Erasure (W3):** `204` also when a valid token has no account any more, so a client that lost the first answer can retry.
 
-**Status (2026-12-22):** every route is built on the local backend branch `integration/write-paths` (not pushed).
+**Status (2026-12-25):** every route is built on the local backend branch `integration/write-paths` (not pushed).

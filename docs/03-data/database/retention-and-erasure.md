@@ -4,7 +4,7 @@
 
 ## Retention
 - **Window:** every post a user imports gets `items.expires_at`, 180 days after the import (`RETENTION_DAYS`, which cannot be set higher: the consent text states that number). Importing the same post again restarts its window. Benchmark items have no expiry.
-- **The purge** (`workers/purge.py`) runs every hour at minute 47, in one transaction per user. A user whose audit is running is skipped and handled an hour later. A post found without an expiry gets one and a warning is logged.
+- **The purge** (`workers/purge.py`) runs every hour at minute 47, in one transaction per user. A user for whom a job is saving results at that moment is skipped and handled an hour later. A post found without an expiry gets one and a warning is logged.
 - **Per-user setting:** `users.retention` is `retain` (default) or `discard`. `discard` is saved but **not applied until W7**, so no screen may present it as active.
 
 ### What the purge deletes
@@ -20,6 +20,8 @@ The user's words are copied into more places than `items`. All of these go in th
 | `export_bundles` and the stored file | expired at once and deleted by the bundle purge that follows |
 
 **Kept:** the finding's value, reliability and scores, the user's answer, and which post was cited.
+
+**A post purged while an audit or edit test runs.** The job has already read the post, so it goes on sending it to the model until it ends, at most 2 hours later. When it saves, it leaves out what the purge would have deleted: that post's quotes and rewrites, and for an audit every explanation. An expired post is not read by a new job, even before the hourly purge.
 
 **A new column that can hold the user's words must be added to `app/repositories/retention.py`.** M4 has to add photos and EXIF findings.
 

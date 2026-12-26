@@ -7,8 +7,8 @@ Right-to-erasure, total and verifiable. `erase_user(engine, store, user_id)` is 
 **One transaction on the owner engine:** remember the deleted login (keyed hash, 30 days) → lock the account → block new objects → write the `erase` audit event → delete the user's objects → delete the `users` row. The cascade takes every owned row and the DEK. Any failure rolls the database back, so a retry starts over.
 
 **Work in flight**
-- An attack or remediation holds its run's lock for the whole job. Erasure waits 10 seconds, then stops with nothing deleted: `503`, problem type `erasure-busy`. This can last until the run ends, at most 5 minutes; canceling the run does not shorten it.
-- Upload and export jobs work between transactions and are not waited for. They cannot save anything afterwards, because the run, profile and user their rows need are gone.
+- No job is waited for between its transactions. It cannot save anything afterwards, because the run, profile and user its rows need are gone. An audit or edit test finds that out before its next model call and sends nothing more.
+- A job that is saving is waited for, up to 10 seconds. Then erasure stops with nothing deleted: `503`, problem type `erasure-busy`. An audit saves in a moment; a large import (all its posts in one transaction) or a slow upload to the object store can take longer.
 - Lock order everywhere is run, then user and profile, then objects.
 
 **Idempotent:** a valid token without an account gets `204`, so a client that lost the first answer can go on and delete the Clerk identity.

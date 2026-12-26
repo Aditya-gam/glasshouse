@@ -16,4 +16,4 @@ Crypto-shred works **because** backups hold only ciphertext: deleting a user's D
 - **RPO** — ≤ the PITR granularity (minutes) for the DB; ≤ the dump cadence for the off-provider copy.
 - **RTO** — redeploy from IaC (`iac.md`) + a Railway push + restore the Neon branch/dump; target **hours, not days** (portfolio-scale).
 - **Runbook** — restore DB (PITR or dump) → re-point the app via env → run the **RLS-isolation + crypto round-trip/shred smoke tests** (`10-testing/*`) → resume workers.
-- **Idempotent, disposable workers** — a mid-run crash just re-enqueues (at-least-once + `runs.idempotency_key`); no partial-write corruption, so DR doesn't have to reconcile half-finished runs.
+- **Disposable workers** — results are saved in one transaction, so a crash leaves nothing half-written to reconcile. The queue runs a crashed upload or export again. A crashed audit or edit test is marked `failed` / `interrupted` and is not started over; the user starts a new one. A deploy ends running audits the same way.

@@ -6,7 +6,7 @@ Pydantic v2 DTOs are the wire contract — **never** the ORM models. Reliability
 
 - **Per-operation schemas** — create/read/update differ. A custom base model standardizes datetime/serialization.
 - **Error DTO** — RFC 9457 problem+json (extension members for machine-readable detail).
-- **Async** — `RunCreate {type, params}` (+ the `Idempotency-Key` header) → `202 {run_id}`; `RunStatus {id, type, status, engine_version, error?}`; poll `GET /runs/{id}` or SSE `…/events`. `RunCreate.type` is `attack | eval | remediation`; `RunStatus.type` also reports `ingestion | export`, which only their own endpoints create.
+- **Async** — `RunCreate {type, params}` (+ the `Idempotency-Key` header) → `202 {run_id}`; `RunStatus {id, type, status, engine_version, error?}`; poll `GET /runs/{id}` or SSE `…/events`. `error` is one of the codes in `endpoints/runs.md`, or null. `RunCreate.type` is `attack | eval | remediation`; `RunStatus.type` also reports `ingestion | export`, which only their own endpoints create.
 
 ## Core type (calibrated)
 - `Reliability { point: float; lo: float; hi: float }` — 0..1; the UI renders %.

@@ -16,11 +16,12 @@ Questions that only Aditya can settle before real people use the app.
 | Spending on real model calls | Up to 60 dollars in total, covering the first real test and the calibration of Defend's percentages. Estimated at 11 to 55 dollars on Claude Sonnet 5.6 or 22 to 110 on Opus 5.6 for all 300 SynthPAI personas, at 3 to 15 passes each (assumes 900 output tokens a pass) | after the gateway |
 | When Defend may say "proven" | The held-out adversary finds the value in at least 4 of 5 attempts before the edit and at most 1 of 5 after. Model confidence plays no part. An edit that does nothing passes by luck at most 3.5% of the time, or 8.9% when three options are tried (binomial, attempts assumed independent). The screen can show the counts | `claude/proven-by-count` |
 | Special category without consent | Ask the model for everything, save neither the finding nor any explanation | `feat/launch-privacy` |
-| Consent text | Version `2026-12-22`, wording approved 2026-12-23: `08-security-privacy/consent-flow.md` lists what it states | frontend, `feat/key-hardening` |
+| Consent text | Version `2026-12-22`, wording approved 2026-12-23, and on 2026-12-25 the sentence that a running audit stops: `08-security-privacy/consent-flow.md` lists what it states | frontend, `feat/key-hardening` |
 | Key stretching in pgcrypto | Off for new data (`s2k-mode=1`): the keys are random, so it added only time (10,000 short posts: 1.92 s with it, 0.24 s without, measured in Postgres 16 on an M2 Pro). The backend refuses to start unless `MASTER_KEY` is 64 hexadecimal characters | `feat/key-hardening` |
 | Database backups | At most 7 days, Neon's restore window and the R2 dumps alike; the consent text says so | M7.4 |
 | GeoNames | Off (`08-security-privacy/sub-processors.md`) | configuration |
-| Withdrawing consent while a job runs | It stops the job | `claude/stoppable-jobs` |
+| Withdrawing consent while a job runs | It stops the job, and its results are lost. Built and combined on 2026-12-25 | `claude/stoppable-jobs` |
+| Why an audit stopped | The dashboard shows the reason: a consent was withdrawn, the consent text changed, or the server stopped (2026-12-25) | `claude/live-switch-7e9bc3` |
 | Which Claude model checks the edits | Sonnet 5.5, 3 calls per attempt, to halve the cost | `claude/gateway-claude` |
 | Uploads over Vercel's 4.5 MB limit | Compress in the browser | `claude/live-switch-7e9bc3` |
 
