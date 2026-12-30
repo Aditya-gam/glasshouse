@@ -62,5 +62,8 @@ LITELLM_SALT_KEY=        # openssl rand -hex 24
 ```
 **CI (I'll push via `gh secret set` at the infra stage)**: `NEON_API_KEY`, `CLOUDFLARE_API_TOKEN`, `HF_TOKEN`.
 
+## Try it on your own export, locally
+The steps are in the backend's README, under "Try it on your own export". They need the Anthropic key and the values from section 1, and no Clerk, Neon, Railway, R2 or Vercel account.
+
 ## 4. Guardrails
 `.env` is **gitignored**; the **proxy holds the Anthropic key, never the app**; the public repos have secret-scanning + push-protection. Never paste a secret into a committed file — only into `.env` or your password manager.

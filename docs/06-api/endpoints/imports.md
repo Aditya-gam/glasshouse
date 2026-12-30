@@ -14,4 +14,4 @@
 - **List:** `limit` (1 to 100, default 20) and `cursor`.
 - **Staging:** the raw upload is held as an encrypted object until the worker has processed it, then deleted. Third-party content never persists. Filenames are neither logged nor stored.
 
-**Status (2026-12-22):** all three routes are built on the local backend branch `integration/write-paths` (not pushed). Not tested with a real Reddit or X export. Photos are added by M4.1.
+**Status (2026-12-22):** all three routes are built on the local backend branch `integration/write-paths` (pushed 2026-12-29, not merged). Not tested with a real Reddit or X export. Photos are added by M4.1.

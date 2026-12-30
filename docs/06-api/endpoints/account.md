@@ -28,4 +28,4 @@ Every consent/export/erase writes to `audit_log` through `write_audit_event`.
 
 **Erasure (W3):** `204` also when a valid token has no account any more, so a client that lost the first answer can retry.
 
-**Status (2026-12-25):** every route is built on the local backend branch `integration/write-paths` (not pushed).
+**Status (2026-12-25):** every route is built on the local backend branch `integration/write-paths` (pushed 2026-12-29, not merged).
